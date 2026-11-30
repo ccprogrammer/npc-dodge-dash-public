@@ -1,0 +1,419 @@
+<?xml version="1.0"?>
+<bindings>
+    <!--
+        NPC Dodge Dash. One key (picked in the CET window, controller and keyboard / mouse separately):
+        hold = NPC Kerenzikov dodges, tap = Sandevistan dash. Every key the window offers has its own action
+        below; the script listens to the picked ones only. Default: RB / Mouse 4.
+        Controller: grenade / gadget, throw body, quickhack panel and the game's dodge are on both RB and B here;
+        the script lets the button that owns them in the chosen layout through (Use RB / R1 for dodge on: RB = the
+        mod's key, grenade etc. on B; off: the game's own layout, the mod's key on B).
+        The whole vanilla Locomotion context is listed so Dodge points at this file's mapping.
+    -->
+    <context name="Locomotion" >
+        <include name="MovementActions" />
+        <action name="Jump" map="Jump_Button" />
+        <action name="Sprint" map="Sprint_Button" />
+        <action name="ToggleSprint" map="ToggleSprint_Button" />
+        <action name="ToggleWalk" map="ToggleWalk_Button" />
+        <action name="Crouch" map="Crouch_Button" />
+        <action name="ToggleCrouch" map="ToggleCrouch_Button" />
+        <action name="Dodge" map="NpcDodgeDashDodge_Button" />
+        <action name="UI_FakeDodge" map="UI_Fake_Dodge" />
+        <action name="DodgeForward" map="DodgeForward_Button" />
+        <action name="DodgeRight" map="DodgeRight_Button" />
+        <action name="DodgeBack" map="DodgeBack_Button" />
+        <action name="DodgeLeft" map="DodgeLeft_Button" />
+        <action name="Dive" map="Dive_Button" />
+        <action name="NpcGadgetHint" map="NpcGadgetHint_Button" />
+        <action name="NpcKey_Pad_RightShoulder" map="NpcKey_Pad_RightShoulder_Button" />
+        <action name="NpcKey_Pad_B_CIRCLE" map="NpcKey_Pad_B_CIRCLE_Button" />
+        <action name="NpcKey_Mouse4" map="NpcKey_Mouse4_Button" />
+        <action name="NpcKey_Mouse5" map="NpcKey_Mouse5_Button" />
+        <action name="NpcKey_MiddleMouse" map="NpcKey_MiddleMouse_Button" />
+        <action name="NpcKey_Alt" map="NpcKey_Alt_Button" />
+        <action name="NpcKey_LControl" map="NpcKey_LControl_Button" />
+        <action name="NpcKey_RControl" map="NpcKey_RControl_Button" />
+        <action name="NpcKey_LShift" map="NpcKey_LShift_Button" />
+        <action name="NpcKey_RShift" map="NpcKey_RShift_Button" />
+        <action name="NpcKey_CapsLock" map="NpcKey_CapsLock_Button" />
+        <action name="NpcKey_Space" map="NpcKey_Space_Button" />
+        <action name="NpcKey_Tab" map="NpcKey_Tab_Button" />
+        <action name="NpcKey_Enter" map="NpcKey_Enter_Button" />
+        <action name="NpcKey_Backspace" map="NpcKey_Backspace_Button" />
+        <action name="NpcKey_A" map="NpcKey_A_Button" />
+        <action name="NpcKey_B" map="NpcKey_B_Button" />
+        <action name="NpcKey_C" map="NpcKey_C_Button" />
+        <action name="NpcKey_D" map="NpcKey_D_Button" />
+        <action name="NpcKey_E" map="NpcKey_E_Button" />
+        <action name="NpcKey_F" map="NpcKey_F_Button" />
+        <action name="NpcKey_G" map="NpcKey_G_Button" />
+        <action name="NpcKey_H" map="NpcKey_H_Button" />
+        <action name="NpcKey_I" map="NpcKey_I_Button" />
+        <action name="NpcKey_J" map="NpcKey_J_Button" />
+        <action name="NpcKey_K" map="NpcKey_K_Button" />
+        <action name="NpcKey_L" map="NpcKey_L_Button" />
+        <action name="NpcKey_M" map="NpcKey_M_Button" />
+        <action name="NpcKey_N" map="NpcKey_N_Button" />
+        <action name="NpcKey_O" map="NpcKey_O_Button" />
+        <action name="NpcKey_P" map="NpcKey_P_Button" />
+        <action name="NpcKey_Q" map="NpcKey_Q_Button" />
+        <action name="NpcKey_R" map="NpcKey_R_Button" />
+        <action name="NpcKey_S" map="NpcKey_S_Button" />
+        <action name="NpcKey_T" map="NpcKey_T_Button" />
+        <action name="NpcKey_U" map="NpcKey_U_Button" />
+        <action name="NpcKey_V" map="NpcKey_V_Button" />
+        <action name="NpcKey_W" map="NpcKey_W_Button" />
+        <action name="NpcKey_X" map="NpcKey_X_Button" />
+        <action name="NpcKey_Y" map="NpcKey_Y_Button" />
+        <action name="NpcKey_Z" map="NpcKey_Z_Button" />
+        <action name="NpcKey_0" map="NpcKey_0_Button" />
+        <action name="NpcKey_1" map="NpcKey_1_Button" />
+        <action name="NpcKey_2" map="NpcKey_2_Button" />
+        <action name="NpcKey_3" map="NpcKey_3_Button" />
+        <action name="NpcKey_4" map="NpcKey_4_Button" />
+        <action name="NpcKey_5" map="NpcKey_5_Button" />
+        <action name="NpcKey_6" map="NpcKey_6_Button" />
+        <action name="NpcKey_7" map="NpcKey_7_Button" />
+        <action name="NpcKey_8" map="NpcKey_8_Button" />
+        <action name="NpcKey_9" map="NpcKey_9_Button" />
+        <action name="NpcKey_F1" map="NpcKey_F1_Button" />
+        <action name="NpcKey_F2" map="NpcKey_F2_Button" />
+        <action name="NpcKey_F3" map="NpcKey_F3_Button" />
+        <action name="NpcKey_F4" map="NpcKey_F4_Button" />
+        <action name="NpcKey_F5" map="NpcKey_F5_Button" />
+        <action name="NpcKey_F6" map="NpcKey_F6_Button" />
+        <action name="NpcKey_F7" map="NpcKey_F7_Button" />
+        <action name="NpcKey_F8" map="NpcKey_F8_Button" />
+        <action name="NpcKey_F9" map="NpcKey_F9_Button" />
+        <action name="NpcKey_F10" map="NpcKey_F10_Button" />
+        <action name="NpcKey_F11" map="NpcKey_F11_Button" />
+        <action name="NpcKey_F12" map="NpcKey_F12_Button" />
+        <action name="NpcKey_Insert" map="NpcKey_Insert_Button" />
+        <action name="NpcKey_Delete" map="NpcKey_Delete_Button" />
+        <action name="NpcKey_Home" map="NpcKey_Home_Button" />
+        <action name="NpcKey_End" map="NpcKey_End_Button" />
+        <action name="NpcKey_PageUp" map="NpcKey_PageUp_Button" />
+        <action name="NpcKey_PageDown" map="NpcKey_PageDown_Button" />
+        <action name="NpcKey_Up" map="NpcKey_Up_Button" />
+        <action name="NpcKey_Down" map="NpcKey_Down_Button" />
+        <action name="NpcKey_Left" map="NpcKey_Left_Button" />
+        <action name="NpcKey_Right" map="NpcKey_Right_Button" />
+        <action name="NpcKey_Tilde" map="NpcKey_Tilde_Button" />
+        <action name="NpcKey_Minus" map="NpcKey_Minus_Button" />
+        <action name="NpcKey_Equals" map="NpcKey_Equals_Button" />
+        <action name="NpcKey_LeftBracket" map="NpcKey_LeftBracket_Button" />
+        <action name="NpcKey_RightBracket" map="NpcKey_RightBracket_Button" />
+        <action name="NpcKey_Backslash" map="NpcKey_Backslash_Button" />
+        <action name="NpcKey_Semicolon" map="NpcKey_Semicolon_Button" />
+        <action name="NpcKey_SingleQuote" map="NpcKey_SingleQuote_Button" />
+        <action name="NpcKey_Comma" map="NpcKey_Comma_Button" />
+        <action name="NpcKey_Period" map="NpcKey_Period_Button" />
+        <action name="NpcKey_Slash" map="NpcKey_Slash_Button" />
+        <action name="NpcKey_NumStar" map="NpcKey_NumStar_Button" />
+        <action name="NpcKey_NumPlus" map="NpcKey_NumPlus_Button" />
+        <action name="NpcKey_NumMinus" map="NpcKey_NumMinus_Button" />
+        <action name="NpcKey_NumPeriod" map="NpcKey_NumPeriod_Button" />
+        <action name="NpcKey_NumSlash" map="NpcKey_NumSlash_Button" />
+    </context>
+
+    <!-- the pickable keys, one action each -->
+    <mapping name="NpcKey_Pad_RightShoulder_Button" type="Button" >
+        <button id="IK_Pad_RightShoulder" />
+    </mapping>
+    <mapping name="NpcKey_Pad_B_CIRCLE_Button" type="Button" >
+        <button id="IK_Pad_B_CIRCLE" />
+    </mapping>
+    <mapping name="NpcKey_Mouse4_Button" type="Button" >
+        <button id="IK_Mouse4" />
+    </mapping>
+    <mapping name="NpcKey_Mouse5_Button" type="Button" >
+        <button id="IK_Mouse5" />
+    </mapping>
+    <mapping name="NpcKey_MiddleMouse_Button" type="Button" >
+        <button id="IK_MiddleMouse" />
+    </mapping>
+    <mapping name="NpcKey_Alt_Button" type="Button" >
+        <button id="IK_Alt" />
+    </mapping>
+    <mapping name="NpcKey_LControl_Button" type="Button" >
+        <button id="IK_LControl" />
+    </mapping>
+    <mapping name="NpcKey_RControl_Button" type="Button" >
+        <button id="IK_RControl" />
+    </mapping>
+    <mapping name="NpcKey_LShift_Button" type="Button" >
+        <button id="IK_LShift" />
+    </mapping>
+    <mapping name="NpcKey_RShift_Button" type="Button" >
+        <button id="IK_RShift" />
+    </mapping>
+    <mapping name="NpcKey_CapsLock_Button" type="Button" >
+        <button id="IK_CapsLock" />
+    </mapping>
+    <mapping name="NpcKey_Space_Button" type="Button" >
+        <button id="IK_Space" />
+    </mapping>
+    <mapping name="NpcKey_Tab_Button" type="Button" >
+        <button id="IK_Tab" />
+    </mapping>
+    <mapping name="NpcKey_Enter_Button" type="Button" >
+        <button id="IK_Enter" />
+    </mapping>
+    <mapping name="NpcKey_Backspace_Button" type="Button" >
+        <button id="IK_Backspace" />
+    </mapping>
+    <mapping name="NpcKey_A_Button" type="Button" >
+        <button id="IK_A" />
+    </mapping>
+    <mapping name="NpcKey_B_Button" type="Button" >
+        <button id="IK_B" />
+    </mapping>
+    <mapping name="NpcKey_C_Button" type="Button" >
+        <button id="IK_C" />
+    </mapping>
+    <mapping name="NpcKey_D_Button" type="Button" >
+        <button id="IK_D" />
+    </mapping>
+    <mapping name="NpcKey_E_Button" type="Button" >
+        <button id="IK_E" />
+    </mapping>
+    <mapping name="NpcKey_F_Button" type="Button" >
+        <button id="IK_F" />
+    </mapping>
+    <mapping name="NpcKey_G_Button" type="Button" >
+        <button id="IK_G" />
+    </mapping>
+    <mapping name="NpcKey_H_Button" type="Button" >
+        <button id="IK_H" />
+    </mapping>
+    <mapping name="NpcKey_I_Button" type="Button" >
+        <button id="IK_I" />
+    </mapping>
+    <mapping name="NpcKey_J_Button" type="Button" >
+        <button id="IK_J" />
+    </mapping>
+    <mapping name="NpcKey_K_Button" type="Button" >
+        <button id="IK_K" />
+    </mapping>
+    <mapping name="NpcKey_L_Button" type="Button" >
+        <button id="IK_L" />
+    </mapping>
+    <mapping name="NpcKey_M_Button" type="Button" >
+        <button id="IK_M" />
+    </mapping>
+    <mapping name="NpcKey_N_Button" type="Button" >
+        <button id="IK_N" />
+    </mapping>
+    <mapping name="NpcKey_O_Button" type="Button" >
+        <button id="IK_O" />
+    </mapping>
+    <mapping name="NpcKey_P_Button" type="Button" >
+        <button id="IK_P" />
+    </mapping>
+    <mapping name="NpcKey_Q_Button" type="Button" >
+        <button id="IK_Q" />
+    </mapping>
+    <mapping name="NpcKey_R_Button" type="Button" >
+        <button id="IK_R" />
+    </mapping>
+    <mapping name="NpcKey_S_Button" type="Button" >
+        <button id="IK_S" />
+    </mapping>
+    <mapping name="NpcKey_T_Button" type="Button" >
+        <button id="IK_T" />
+    </mapping>
+    <mapping name="NpcKey_U_Button" type="Button" >
+        <button id="IK_U" />
+    </mapping>
+    <mapping name="NpcKey_V_Button" type="Button" >
+        <button id="IK_V" />
+    </mapping>
+    <mapping name="NpcKey_W_Button" type="Button" >
+        <button id="IK_W" />
+    </mapping>
+    <mapping name="NpcKey_X_Button" type="Button" >
+        <button id="IK_X" />
+    </mapping>
+    <mapping name="NpcKey_Y_Button" type="Button" >
+        <button id="IK_Y" />
+    </mapping>
+    <mapping name="NpcKey_Z_Button" type="Button" >
+        <button id="IK_Z" />
+    </mapping>
+    <mapping name="NpcKey_0_Button" type="Button" >
+        <button id="IK_0" />
+    </mapping>
+    <mapping name="NpcKey_1_Button" type="Button" >
+        <button id="IK_1" />
+    </mapping>
+    <mapping name="NpcKey_2_Button" type="Button" >
+        <button id="IK_2" />
+    </mapping>
+    <mapping name="NpcKey_3_Button" type="Button" >
+        <button id="IK_3" />
+    </mapping>
+    <mapping name="NpcKey_4_Button" type="Button" >
+        <button id="IK_4" />
+    </mapping>
+    <mapping name="NpcKey_5_Button" type="Button" >
+        <button id="IK_5" />
+    </mapping>
+    <mapping name="NpcKey_6_Button" type="Button" >
+        <button id="IK_6" />
+    </mapping>
+    <mapping name="NpcKey_7_Button" type="Button" >
+        <button id="IK_7" />
+    </mapping>
+    <mapping name="NpcKey_8_Button" type="Button" >
+        <button id="IK_8" />
+    </mapping>
+    <mapping name="NpcKey_9_Button" type="Button" >
+        <button id="IK_9" />
+    </mapping>
+    <mapping name="NpcKey_F1_Button" type="Button" >
+        <button id="IK_F1" />
+    </mapping>
+    <mapping name="NpcKey_F2_Button" type="Button" >
+        <button id="IK_F2" />
+    </mapping>
+    <mapping name="NpcKey_F3_Button" type="Button" >
+        <button id="IK_F3" />
+    </mapping>
+    <mapping name="NpcKey_F4_Button" type="Button" >
+        <button id="IK_F4" />
+    </mapping>
+    <mapping name="NpcKey_F5_Button" type="Button" >
+        <button id="IK_F5" />
+    </mapping>
+    <mapping name="NpcKey_F6_Button" type="Button" >
+        <button id="IK_F6" />
+    </mapping>
+    <mapping name="NpcKey_F7_Button" type="Button" >
+        <button id="IK_F7" />
+    </mapping>
+    <mapping name="NpcKey_F8_Button" type="Button" >
+        <button id="IK_F8" />
+    </mapping>
+    <mapping name="NpcKey_F9_Button" type="Button" >
+        <button id="IK_F9" />
+    </mapping>
+    <mapping name="NpcKey_F10_Button" type="Button" >
+        <button id="IK_F10" />
+    </mapping>
+    <mapping name="NpcKey_F11_Button" type="Button" >
+        <button id="IK_F11" />
+    </mapping>
+    <mapping name="NpcKey_F12_Button" type="Button" >
+        <button id="IK_F12" />
+    </mapping>
+    <mapping name="NpcKey_Insert_Button" type="Button" >
+        <button id="IK_Insert" />
+    </mapping>
+    <mapping name="NpcKey_Delete_Button" type="Button" >
+        <button id="IK_Delete" />
+    </mapping>
+    <mapping name="NpcKey_Home_Button" type="Button" >
+        <button id="IK_Home" />
+    </mapping>
+    <mapping name="NpcKey_End_Button" type="Button" >
+        <button id="IK_End" />
+    </mapping>
+    <mapping name="NpcKey_PageUp_Button" type="Button" >
+        <button id="IK_PageUp" />
+    </mapping>
+    <mapping name="NpcKey_PageDown_Button" type="Button" >
+        <button id="IK_PageDown" />
+    </mapping>
+    <mapping name="NpcKey_Up_Button" type="Button" >
+        <button id="IK_Up" />
+    </mapping>
+    <mapping name="NpcKey_Down_Button" type="Button" >
+        <button id="IK_Down" />
+    </mapping>
+    <mapping name="NpcKey_Left_Button" type="Button" >
+        <button id="IK_Left" />
+    </mapping>
+    <mapping name="NpcKey_Right_Button" type="Button" >
+        <button id="IK_Right" />
+    </mapping>
+    <mapping name="NpcKey_Tilde_Button" type="Button" >
+        <button id="IK_Tilde" />
+    </mapping>
+    <mapping name="NpcKey_Minus_Button" type="Button" >
+        <button id="IK_Minus" />
+    </mapping>
+    <mapping name="NpcKey_Equals_Button" type="Button" >
+        <button id="IK_Equals" />
+    </mapping>
+    <mapping name="NpcKey_LeftBracket_Button" type="Button" >
+        <button id="IK_LeftBracket" />
+    </mapping>
+    <mapping name="NpcKey_RightBracket_Button" type="Button" >
+        <button id="IK_RightBracket" />
+    </mapping>
+    <mapping name="NpcKey_Backslash_Button" type="Button" >
+        <button id="IK_Backslash" />
+    </mapping>
+    <mapping name="NpcKey_Semicolon_Button" type="Button" >
+        <button id="IK_Semicolon" />
+    </mapping>
+    <mapping name="NpcKey_SingleQuote_Button" type="Button" >
+        <button id="IK_SingleQuote" />
+    </mapping>
+    <mapping name="NpcKey_Comma_Button" type="Button" >
+        <button id="IK_Comma" />
+    </mapping>
+    <mapping name="NpcKey_Period_Button" type="Button" >
+        <button id="IK_Period" />
+    </mapping>
+    <mapping name="NpcKey_Slash_Button" type="Button" >
+        <button id="IK_Slash" />
+    </mapping>
+    <mapping name="NpcKey_NumStar_Button" type="Button" >
+        <button id="IK_NumStar" />
+    </mapping>
+    <mapping name="NpcKey_NumPlus_Button" type="Button" >
+        <button id="IK_NumPlus" />
+    </mapping>
+    <mapping name="NpcKey_NumMinus_Button" type="Button" >
+        <button id="IK_NumMinus" />
+    </mapping>
+    <mapping name="NpcKey_NumPeriod_Button" type="Button" >
+        <button id="IK_NumPeriod" />
+    </mapping>
+    <mapping name="NpcKey_NumSlash_Button" type="Button" >
+        <button id="IK_NumSlash" />
+    </mapping>
+
+    <!-- Dodge (the game's): RB and B for the pad (the script picks per layout), Left Ctrl (the picked key has its own action) -->
+    <mapping name="NpcDodgeDashDodge_Button" type="Button" >
+        <button id="IK_Pad_RightShoulder" />
+        <button id="IK_Pad_B_CIRCLE" />
+        <button id="IK_LControl" overridableUI="dodgeDash" />
+    </mapping>
+
+    <!-- HUD only: the grenade slot button hint in the RB layout (grenade on B); nothing listens to it -->
+    <mapping name="NpcGadgetHint_Button" type="Button" >
+        <button id="IK_Pad_B_CIRCLE" />
+        <button id="IK_MiddleMouse" />
+    </mapping>
+
+    <!-- Grenade / gadget, throw body, quickhack panel: RB and B for the pad (the script picks per layout) -->
+    <mapping name="CombatGadget_Button" type="Button" >
+        <button id="IK_Pad_RightShoulder" />
+        <button id="IK_Pad_B_CIRCLE" />
+        <button id="IK_MiddleMouse" overridableUI="combatGadget"/>
+    </mapping>
+
+    <mapping name="ThrowNPC_Button" type="Button" >
+        <button id="IK_Pad_RightShoulder" />
+        <button id="IK_Pad_B_CIRCLE" />
+        <button id="IK_MiddleMouse" overridableUI="combatGadget"/>
+    </mapping>
+
+    <mapping name="OpenQuickHackPanel_Button" type="Button" >
+        <button id="IK_Pad_RightShoulder" />
+        <button id="IK_Pad_B_CIRCLE" />
+        <button id="IK_F" overridableUI="selectChoice"/>
+    </mapping>
+</bindings>

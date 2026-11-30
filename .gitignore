@@ -1,0 +1,9 @@
+*.zip
+config.json
+presets.json
+db.sqlite3
+*.log
+__pycache__/
+
+# WolvenKit UI state (local paths)
+wolvenkit/NpcDodgeDash/.projectFiles/fileTreeState.json

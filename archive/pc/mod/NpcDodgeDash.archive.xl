@@ -1,0 +1,2153 @@
+animations:
+  # One animset per clip (ndm_v001..ndm_v107): the clip under all of CTO's dodge / dash clip names.
+  # Active only in CTO third person (ctpp_on) while the CET script has that clip on (one at a time).
+  # Lower priority number wins: CTO's dodge / dash clips are 100-199.
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v001.anims
+    vars: [ ctpp_on, ndm_v001 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v001.anims
+    vars: [ ctpp_on, ndm_v001 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v001.anims
+    vars: [ ctpp_on, ndm_v001 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v001.anims
+    vars: [ ctpp_on, ndm_v001 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v002.anims
+    vars: [ ctpp_on, ndm_v002 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v002.anims
+    vars: [ ctpp_on, ndm_v002 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v002.anims
+    vars: [ ctpp_on, ndm_v002 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v002.anims
+    vars: [ ctpp_on, ndm_v002 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v003.anims
+    vars: [ ctpp_on, ndm_v003 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v003.anims
+    vars: [ ctpp_on, ndm_v003 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v003.anims
+    vars: [ ctpp_on, ndm_v003 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v003.anims
+    vars: [ ctpp_on, ndm_v003 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v004.anims
+    vars: [ ctpp_on, ndm_v004 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v004.anims
+    vars: [ ctpp_on, ndm_v004 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v004.anims
+    vars: [ ctpp_on, ndm_v004 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v004.anims
+    vars: [ ctpp_on, ndm_v004 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v005.anims
+    vars: [ ctpp_on, ndm_v005 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v005.anims
+    vars: [ ctpp_on, ndm_v005 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v005.anims
+    vars: [ ctpp_on, ndm_v005 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v005.anims
+    vars: [ ctpp_on, ndm_v005 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v006.anims
+    vars: [ ctpp_on, ndm_v006 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v006.anims
+    vars: [ ctpp_on, ndm_v006 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v006.anims
+    vars: [ ctpp_on, ndm_v006 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v006.anims
+    vars: [ ctpp_on, ndm_v006 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v007.anims
+    vars: [ ctpp_on, ndm_v007 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v007.anims
+    vars: [ ctpp_on, ndm_v007 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v007.anims
+    vars: [ ctpp_on, ndm_v007 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v007.anims
+    vars: [ ctpp_on, ndm_v007 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v008.anims
+    vars: [ ctpp_on, ndm_v008 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v008.anims
+    vars: [ ctpp_on, ndm_v008 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v008.anims
+    vars: [ ctpp_on, ndm_v008 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v008.anims
+    vars: [ ctpp_on, ndm_v008 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v009.anims
+    vars: [ ctpp_on, ndm_v009 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v009.anims
+    vars: [ ctpp_on, ndm_v009 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v009.anims
+    vars: [ ctpp_on, ndm_v009 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v009.anims
+    vars: [ ctpp_on, ndm_v009 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v010.anims
+    vars: [ ctpp_on, ndm_v010 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v010.anims
+    vars: [ ctpp_on, ndm_v010 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v010.anims
+    vars: [ ctpp_on, ndm_v010 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v010.anims
+    vars: [ ctpp_on, ndm_v010 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v011.anims
+    vars: [ ctpp_on, ndm_v011 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v011.anims
+    vars: [ ctpp_on, ndm_v011 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v011.anims
+    vars: [ ctpp_on, ndm_v011 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v011.anims
+    vars: [ ctpp_on, ndm_v011 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v012.anims
+    vars: [ ctpp_on, ndm_v012 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v012.anims
+    vars: [ ctpp_on, ndm_v012 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v012.anims
+    vars: [ ctpp_on, ndm_v012 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v012.anims
+    vars: [ ctpp_on, ndm_v012 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v013.anims
+    vars: [ ctpp_on, ndm_v013 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v013.anims
+    vars: [ ctpp_on, ndm_v013 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v013.anims
+    vars: [ ctpp_on, ndm_v013 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v013.anims
+    vars: [ ctpp_on, ndm_v013 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v014.anims
+    vars: [ ctpp_on, ndm_v014 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v014.anims
+    vars: [ ctpp_on, ndm_v014 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v014.anims
+    vars: [ ctpp_on, ndm_v014 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v014.anims
+    vars: [ ctpp_on, ndm_v014 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v015.anims
+    vars: [ ctpp_on, ndm_v015 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v015.anims
+    vars: [ ctpp_on, ndm_v015 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v015.anims
+    vars: [ ctpp_on, ndm_v015 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v015.anims
+    vars: [ ctpp_on, ndm_v015 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v016.anims
+    vars: [ ctpp_on, ndm_v016 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v016.anims
+    vars: [ ctpp_on, ndm_v016 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v016.anims
+    vars: [ ctpp_on, ndm_v016 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v016.anims
+    vars: [ ctpp_on, ndm_v016 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v017.anims
+    vars: [ ctpp_on, ndm_v017 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v017.anims
+    vars: [ ctpp_on, ndm_v017 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v017.anims
+    vars: [ ctpp_on, ndm_v017 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v017.anims
+    vars: [ ctpp_on, ndm_v017 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v018.anims
+    vars: [ ctpp_on, ndm_v018 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v018.anims
+    vars: [ ctpp_on, ndm_v018 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v018.anims
+    vars: [ ctpp_on, ndm_v018 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v018.anims
+    vars: [ ctpp_on, ndm_v018 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v019.anims
+    vars: [ ctpp_on, ndm_v019 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v019.anims
+    vars: [ ctpp_on, ndm_v019 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v019.anims
+    vars: [ ctpp_on, ndm_v019 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v019.anims
+    vars: [ ctpp_on, ndm_v019 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v020.anims
+    vars: [ ctpp_on, ndm_v020 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v020.anims
+    vars: [ ctpp_on, ndm_v020 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v020.anims
+    vars: [ ctpp_on, ndm_v020 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v020.anims
+    vars: [ ctpp_on, ndm_v020 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v021.anims
+    vars: [ ctpp_on, ndm_v021 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v021.anims
+    vars: [ ctpp_on, ndm_v021 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v021.anims
+    vars: [ ctpp_on, ndm_v021 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v021.anims
+    vars: [ ctpp_on, ndm_v021 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v022.anims
+    vars: [ ctpp_on, ndm_v022 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v022.anims
+    vars: [ ctpp_on, ndm_v022 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v022.anims
+    vars: [ ctpp_on, ndm_v022 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v022.anims
+    vars: [ ctpp_on, ndm_v022 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v023.anims
+    vars: [ ctpp_on, ndm_v023 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v023.anims
+    vars: [ ctpp_on, ndm_v023 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v023.anims
+    vars: [ ctpp_on, ndm_v023 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v023.anims
+    vars: [ ctpp_on, ndm_v023 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v024.anims
+    vars: [ ctpp_on, ndm_v024 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v024.anims
+    vars: [ ctpp_on, ndm_v024 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v024.anims
+    vars: [ ctpp_on, ndm_v024 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v024.anims
+    vars: [ ctpp_on, ndm_v024 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v025.anims
+    vars: [ ctpp_on, ndm_v025 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v025.anims
+    vars: [ ctpp_on, ndm_v025 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v025.anims
+    vars: [ ctpp_on, ndm_v025 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v025.anims
+    vars: [ ctpp_on, ndm_v025 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v026.anims
+    vars: [ ctpp_on, ndm_v026 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v026.anims
+    vars: [ ctpp_on, ndm_v026 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v026.anims
+    vars: [ ctpp_on, ndm_v026 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v026.anims
+    vars: [ ctpp_on, ndm_v026 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v027.anims
+    vars: [ ctpp_on, ndm_v027 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v027.anims
+    vars: [ ctpp_on, ndm_v027 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v027.anims
+    vars: [ ctpp_on, ndm_v027 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v027.anims
+    vars: [ ctpp_on, ndm_v027 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v028.anims
+    vars: [ ctpp_on, ndm_v028 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v028.anims
+    vars: [ ctpp_on, ndm_v028 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v028.anims
+    vars: [ ctpp_on, ndm_v028 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v028.anims
+    vars: [ ctpp_on, ndm_v028 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v029.anims
+    vars: [ ctpp_on, ndm_v029 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v029.anims
+    vars: [ ctpp_on, ndm_v029 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v029.anims
+    vars: [ ctpp_on, ndm_v029 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v029.anims
+    vars: [ ctpp_on, ndm_v029 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v030.anims
+    vars: [ ctpp_on, ndm_v030 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v030.anims
+    vars: [ ctpp_on, ndm_v030 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v030.anims
+    vars: [ ctpp_on, ndm_v030 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v030.anims
+    vars: [ ctpp_on, ndm_v030 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v031.anims
+    vars: [ ctpp_on, ndm_v031 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v031.anims
+    vars: [ ctpp_on, ndm_v031 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v031.anims
+    vars: [ ctpp_on, ndm_v031 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v031.anims
+    vars: [ ctpp_on, ndm_v031 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v032.anims
+    vars: [ ctpp_on, ndm_v032 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v032.anims
+    vars: [ ctpp_on, ndm_v032 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v032.anims
+    vars: [ ctpp_on, ndm_v032 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v032.anims
+    vars: [ ctpp_on, ndm_v032 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v033.anims
+    vars: [ ctpp_on, ndm_v033 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v033.anims
+    vars: [ ctpp_on, ndm_v033 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v033.anims
+    vars: [ ctpp_on, ndm_v033 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v033.anims
+    vars: [ ctpp_on, ndm_v033 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v034.anims
+    vars: [ ctpp_on, ndm_v034 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v034.anims
+    vars: [ ctpp_on, ndm_v034 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v034.anims
+    vars: [ ctpp_on, ndm_v034 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v034.anims
+    vars: [ ctpp_on, ndm_v034 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v035.anims
+    vars: [ ctpp_on, ndm_v035 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v035.anims
+    vars: [ ctpp_on, ndm_v035 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v035.anims
+    vars: [ ctpp_on, ndm_v035 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v035.anims
+    vars: [ ctpp_on, ndm_v035 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v036.anims
+    vars: [ ctpp_on, ndm_v036 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v036.anims
+    vars: [ ctpp_on, ndm_v036 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v036.anims
+    vars: [ ctpp_on, ndm_v036 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v036.anims
+    vars: [ ctpp_on, ndm_v036 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v037.anims
+    vars: [ ctpp_on, ndm_v037 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v037.anims
+    vars: [ ctpp_on, ndm_v037 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v037.anims
+    vars: [ ctpp_on, ndm_v037 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v037.anims
+    vars: [ ctpp_on, ndm_v037 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v038.anims
+    vars: [ ctpp_on, ndm_v038 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v038.anims
+    vars: [ ctpp_on, ndm_v038 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v038.anims
+    vars: [ ctpp_on, ndm_v038 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v038.anims
+    vars: [ ctpp_on, ndm_v038 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v039.anims
+    vars: [ ctpp_on, ndm_v039 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v039.anims
+    vars: [ ctpp_on, ndm_v039 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v039.anims
+    vars: [ ctpp_on, ndm_v039 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v039.anims
+    vars: [ ctpp_on, ndm_v039 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v040.anims
+    vars: [ ctpp_on, ndm_v040 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v040.anims
+    vars: [ ctpp_on, ndm_v040 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v040.anims
+    vars: [ ctpp_on, ndm_v040 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v040.anims
+    vars: [ ctpp_on, ndm_v040 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v041.anims
+    vars: [ ctpp_on, ndm_v041 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v041.anims
+    vars: [ ctpp_on, ndm_v041 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v041.anims
+    vars: [ ctpp_on, ndm_v041 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v041.anims
+    vars: [ ctpp_on, ndm_v041 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v042.anims
+    vars: [ ctpp_on, ndm_v042 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v042.anims
+    vars: [ ctpp_on, ndm_v042 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v042.anims
+    vars: [ ctpp_on, ndm_v042 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v042.anims
+    vars: [ ctpp_on, ndm_v042 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v043.anims
+    vars: [ ctpp_on, ndm_v043 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v043.anims
+    vars: [ ctpp_on, ndm_v043 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v043.anims
+    vars: [ ctpp_on, ndm_v043 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v043.anims
+    vars: [ ctpp_on, ndm_v043 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v044.anims
+    vars: [ ctpp_on, ndm_v044 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v044.anims
+    vars: [ ctpp_on, ndm_v044 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v044.anims
+    vars: [ ctpp_on, ndm_v044 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v044.anims
+    vars: [ ctpp_on, ndm_v044 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v045.anims
+    vars: [ ctpp_on, ndm_v045 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v045.anims
+    vars: [ ctpp_on, ndm_v045 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v045.anims
+    vars: [ ctpp_on, ndm_v045 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v045.anims
+    vars: [ ctpp_on, ndm_v045 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v046.anims
+    vars: [ ctpp_on, ndm_v046 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v046.anims
+    vars: [ ctpp_on, ndm_v046 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v046.anims
+    vars: [ ctpp_on, ndm_v046 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v046.anims
+    vars: [ ctpp_on, ndm_v046 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v047.anims
+    vars: [ ctpp_on, ndm_v047 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v047.anims
+    vars: [ ctpp_on, ndm_v047 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v047.anims
+    vars: [ ctpp_on, ndm_v047 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v047.anims
+    vars: [ ctpp_on, ndm_v047 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v048.anims
+    vars: [ ctpp_on, ndm_v048 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v048.anims
+    vars: [ ctpp_on, ndm_v048 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v048.anims
+    vars: [ ctpp_on, ndm_v048 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v048.anims
+    vars: [ ctpp_on, ndm_v048 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v049.anims
+    vars: [ ctpp_on, ndm_v049 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v049.anims
+    vars: [ ctpp_on, ndm_v049 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v049.anims
+    vars: [ ctpp_on, ndm_v049 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v049.anims
+    vars: [ ctpp_on, ndm_v049 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v050.anims
+    vars: [ ctpp_on, ndm_v050 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v050.anims
+    vars: [ ctpp_on, ndm_v050 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v050.anims
+    vars: [ ctpp_on, ndm_v050 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v050.anims
+    vars: [ ctpp_on, ndm_v050 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v051.anims
+    vars: [ ctpp_on, ndm_v051 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v051.anims
+    vars: [ ctpp_on, ndm_v051 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v051.anims
+    vars: [ ctpp_on, ndm_v051 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v051.anims
+    vars: [ ctpp_on, ndm_v051 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v052.anims
+    vars: [ ctpp_on, ndm_v052 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v052.anims
+    vars: [ ctpp_on, ndm_v052 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v052.anims
+    vars: [ ctpp_on, ndm_v052 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v052.anims
+    vars: [ ctpp_on, ndm_v052 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v053.anims
+    vars: [ ctpp_on, ndm_v053 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v053.anims
+    vars: [ ctpp_on, ndm_v053 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v053.anims
+    vars: [ ctpp_on, ndm_v053 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v053.anims
+    vars: [ ctpp_on, ndm_v053 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v054.anims
+    vars: [ ctpp_on, ndm_v054 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v054.anims
+    vars: [ ctpp_on, ndm_v054 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v054.anims
+    vars: [ ctpp_on, ndm_v054 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v054.anims
+    vars: [ ctpp_on, ndm_v054 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v055.anims
+    vars: [ ctpp_on, ndm_v055 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v055.anims
+    vars: [ ctpp_on, ndm_v055 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v055.anims
+    vars: [ ctpp_on, ndm_v055 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v055.anims
+    vars: [ ctpp_on, ndm_v055 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v056.anims
+    vars: [ ctpp_on, ndm_v056 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v056.anims
+    vars: [ ctpp_on, ndm_v056 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v056.anims
+    vars: [ ctpp_on, ndm_v056 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v056.anims
+    vars: [ ctpp_on, ndm_v056 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v057.anims
+    vars: [ ctpp_on, ndm_v057 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v057.anims
+    vars: [ ctpp_on, ndm_v057 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v057.anims
+    vars: [ ctpp_on, ndm_v057 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v057.anims
+    vars: [ ctpp_on, ndm_v057 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v058.anims
+    vars: [ ctpp_on, ndm_v058 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v058.anims
+    vars: [ ctpp_on, ndm_v058 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v058.anims
+    vars: [ ctpp_on, ndm_v058 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v058.anims
+    vars: [ ctpp_on, ndm_v058 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v059.anims
+    vars: [ ctpp_on, ndm_v059 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v059.anims
+    vars: [ ctpp_on, ndm_v059 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v059.anims
+    vars: [ ctpp_on, ndm_v059 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v059.anims
+    vars: [ ctpp_on, ndm_v059 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v060.anims
+    vars: [ ctpp_on, ndm_v060 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v060.anims
+    vars: [ ctpp_on, ndm_v060 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v060.anims
+    vars: [ ctpp_on, ndm_v060 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v060.anims
+    vars: [ ctpp_on, ndm_v060 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v061.anims
+    vars: [ ctpp_on, ndm_v061 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v061.anims
+    vars: [ ctpp_on, ndm_v061 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v061.anims
+    vars: [ ctpp_on, ndm_v061 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v061.anims
+    vars: [ ctpp_on, ndm_v061 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v062.anims
+    vars: [ ctpp_on, ndm_v062 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v062.anims
+    vars: [ ctpp_on, ndm_v062 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v062.anims
+    vars: [ ctpp_on, ndm_v062 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v062.anims
+    vars: [ ctpp_on, ndm_v062 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v063.anims
+    vars: [ ctpp_on, ndm_v063 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v063.anims
+    vars: [ ctpp_on, ndm_v063 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v063.anims
+    vars: [ ctpp_on, ndm_v063 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v063.anims
+    vars: [ ctpp_on, ndm_v063 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v064.anims
+    vars: [ ctpp_on, ndm_v064 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v064.anims
+    vars: [ ctpp_on, ndm_v064 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v064.anims
+    vars: [ ctpp_on, ndm_v064 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v064.anims
+    vars: [ ctpp_on, ndm_v064 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v065.anims
+    vars: [ ctpp_on, ndm_v065 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v065.anims
+    vars: [ ctpp_on, ndm_v065 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v065.anims
+    vars: [ ctpp_on, ndm_v065 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v065.anims
+    vars: [ ctpp_on, ndm_v065 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v066.anims
+    vars: [ ctpp_on, ndm_v066 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v066.anims
+    vars: [ ctpp_on, ndm_v066 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v066.anims
+    vars: [ ctpp_on, ndm_v066 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v066.anims
+    vars: [ ctpp_on, ndm_v066 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v067.anims
+    vars: [ ctpp_on, ndm_v067 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v067.anims
+    vars: [ ctpp_on, ndm_v067 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v067.anims
+    vars: [ ctpp_on, ndm_v067 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v067.anims
+    vars: [ ctpp_on, ndm_v067 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v068.anims
+    vars: [ ctpp_on, ndm_v068 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v068.anims
+    vars: [ ctpp_on, ndm_v068 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v068.anims
+    vars: [ ctpp_on, ndm_v068 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v068.anims
+    vars: [ ctpp_on, ndm_v068 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v069.anims
+    vars: [ ctpp_on, ndm_v069 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v069.anims
+    vars: [ ctpp_on, ndm_v069 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v069.anims
+    vars: [ ctpp_on, ndm_v069 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v069.anims
+    vars: [ ctpp_on, ndm_v069 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v070.anims
+    vars: [ ctpp_on, ndm_v070 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v070.anims
+    vars: [ ctpp_on, ndm_v070 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v070.anims
+    vars: [ ctpp_on, ndm_v070 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v070.anims
+    vars: [ ctpp_on, ndm_v070 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v071.anims
+    vars: [ ctpp_on, ndm_v071 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v071.anims
+    vars: [ ctpp_on, ndm_v071 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v071.anims
+    vars: [ ctpp_on, ndm_v071 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v071.anims
+    vars: [ ctpp_on, ndm_v071 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v072.anims
+    vars: [ ctpp_on, ndm_v072 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v072.anims
+    vars: [ ctpp_on, ndm_v072 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v072.anims
+    vars: [ ctpp_on, ndm_v072 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v072.anims
+    vars: [ ctpp_on, ndm_v072 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v073.anims
+    vars: [ ctpp_on, ndm_v073 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v073.anims
+    vars: [ ctpp_on, ndm_v073 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v073.anims
+    vars: [ ctpp_on, ndm_v073 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v073.anims
+    vars: [ ctpp_on, ndm_v073 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v074.anims
+    vars: [ ctpp_on, ndm_v074 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v074.anims
+    vars: [ ctpp_on, ndm_v074 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v074.anims
+    vars: [ ctpp_on, ndm_v074 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v074.anims
+    vars: [ ctpp_on, ndm_v074 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v075.anims
+    vars: [ ctpp_on, ndm_v075 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v075.anims
+    vars: [ ctpp_on, ndm_v075 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v075.anims
+    vars: [ ctpp_on, ndm_v075 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v075.anims
+    vars: [ ctpp_on, ndm_v075 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v076.anims
+    vars: [ ctpp_on, ndm_v076 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v076.anims
+    vars: [ ctpp_on, ndm_v076 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v076.anims
+    vars: [ ctpp_on, ndm_v076 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v076.anims
+    vars: [ ctpp_on, ndm_v076 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v077.anims
+    vars: [ ctpp_on, ndm_v077 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v077.anims
+    vars: [ ctpp_on, ndm_v077 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v077.anims
+    vars: [ ctpp_on, ndm_v077 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v077.anims
+    vars: [ ctpp_on, ndm_v077 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v078.anims
+    vars: [ ctpp_on, ndm_v078 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v078.anims
+    vars: [ ctpp_on, ndm_v078 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v078.anims
+    vars: [ ctpp_on, ndm_v078 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v078.anims
+    vars: [ ctpp_on, ndm_v078 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v079.anims
+    vars: [ ctpp_on, ndm_v079 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v079.anims
+    vars: [ ctpp_on, ndm_v079 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v079.anims
+    vars: [ ctpp_on, ndm_v079 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v079.anims
+    vars: [ ctpp_on, ndm_v079 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v080.anims
+    vars: [ ctpp_on, ndm_v080 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v080.anims
+    vars: [ ctpp_on, ndm_v080 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v080.anims
+    vars: [ ctpp_on, ndm_v080 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v080.anims
+    vars: [ ctpp_on, ndm_v080 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v081.anims
+    vars: [ ctpp_on, ndm_v081 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v081.anims
+    vars: [ ctpp_on, ndm_v081 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v081.anims
+    vars: [ ctpp_on, ndm_v081 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v081.anims
+    vars: [ ctpp_on, ndm_v081 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v082.anims
+    vars: [ ctpp_on, ndm_v082 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v082.anims
+    vars: [ ctpp_on, ndm_v082 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v082.anims
+    vars: [ ctpp_on, ndm_v082 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v082.anims
+    vars: [ ctpp_on, ndm_v082 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v083.anims
+    vars: [ ctpp_on, ndm_v083 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v083.anims
+    vars: [ ctpp_on, ndm_v083 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v083.anims
+    vars: [ ctpp_on, ndm_v083 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v083.anims
+    vars: [ ctpp_on, ndm_v083 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v084.anims
+    vars: [ ctpp_on, ndm_v084 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v084.anims
+    vars: [ ctpp_on, ndm_v084 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v084.anims
+    vars: [ ctpp_on, ndm_v084 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v084.anims
+    vars: [ ctpp_on, ndm_v084 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v085.anims
+    vars: [ ctpp_on, ndm_v085 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v085.anims
+    vars: [ ctpp_on, ndm_v085 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v085.anims
+    vars: [ ctpp_on, ndm_v085 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v085.anims
+    vars: [ ctpp_on, ndm_v085 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v086.anims
+    vars: [ ctpp_on, ndm_v086 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v086.anims
+    vars: [ ctpp_on, ndm_v086 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v086.anims
+    vars: [ ctpp_on, ndm_v086 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v086.anims
+    vars: [ ctpp_on, ndm_v086 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v087.anims
+    vars: [ ctpp_on, ndm_v087 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v087.anims
+    vars: [ ctpp_on, ndm_v087 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v087.anims
+    vars: [ ctpp_on, ndm_v087 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v087.anims
+    vars: [ ctpp_on, ndm_v087 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v088.anims
+    vars: [ ctpp_on, ndm_v088 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v088.anims
+    vars: [ ctpp_on, ndm_v088 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v088.anims
+    vars: [ ctpp_on, ndm_v088 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v088.anims
+    vars: [ ctpp_on, ndm_v088 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v089.anims
+    vars: [ ctpp_on, ndm_v089 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v089.anims
+    vars: [ ctpp_on, ndm_v089 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v089.anims
+    vars: [ ctpp_on, ndm_v089 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v089.anims
+    vars: [ ctpp_on, ndm_v089 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v090.anims
+    vars: [ ctpp_on, ndm_v090 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v090.anims
+    vars: [ ctpp_on, ndm_v090 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v090.anims
+    vars: [ ctpp_on, ndm_v090 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v090.anims
+    vars: [ ctpp_on, ndm_v090 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v091.anims
+    vars: [ ctpp_on, ndm_v091 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v091.anims
+    vars: [ ctpp_on, ndm_v091 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v091.anims
+    vars: [ ctpp_on, ndm_v091 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v091.anims
+    vars: [ ctpp_on, ndm_v091 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v092.anims
+    vars: [ ctpp_on, ndm_v092 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v092.anims
+    vars: [ ctpp_on, ndm_v092 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v092.anims
+    vars: [ ctpp_on, ndm_v092 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v092.anims
+    vars: [ ctpp_on, ndm_v092 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v093.anims
+    vars: [ ctpp_on, ndm_v093 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v093.anims
+    vars: [ ctpp_on, ndm_v093 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v093.anims
+    vars: [ ctpp_on, ndm_v093 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v093.anims
+    vars: [ ctpp_on, ndm_v093 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v094.anims
+    vars: [ ctpp_on, ndm_v094 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v094.anims
+    vars: [ ctpp_on, ndm_v094 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v094.anims
+    vars: [ ctpp_on, ndm_v094 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v094.anims
+    vars: [ ctpp_on, ndm_v094 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v095.anims
+    vars: [ ctpp_on, ndm_v095 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v095.anims
+    vars: [ ctpp_on, ndm_v095 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v095.anims
+    vars: [ ctpp_on, ndm_v095 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v095.anims
+    vars: [ ctpp_on, ndm_v095 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v096.anims
+    vars: [ ctpp_on, ndm_v096 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v096.anims
+    vars: [ ctpp_on, ndm_v096 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v096.anims
+    vars: [ ctpp_on, ndm_v096 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v096.anims
+    vars: [ ctpp_on, ndm_v096 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v097.anims
+    vars: [ ctpp_on, ndm_v097 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v097.anims
+    vars: [ ctpp_on, ndm_v097 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v097.anims
+    vars: [ ctpp_on, ndm_v097 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v097.anims
+    vars: [ ctpp_on, ndm_v097 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v098.anims
+    vars: [ ctpp_on, ndm_v098 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v098.anims
+    vars: [ ctpp_on, ndm_v098 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v098.anims
+    vars: [ ctpp_on, ndm_v098 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v098.anims
+    vars: [ ctpp_on, ndm_v098 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v099.anims
+    vars: [ ctpp_on, ndm_v099 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v099.anims
+    vars: [ ctpp_on, ndm_v099 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v099.anims
+    vars: [ ctpp_on, ndm_v099 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v099.anims
+    vars: [ ctpp_on, ndm_v099 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v100.anims
+    vars: [ ctpp_on, ndm_v100 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v100.anims
+    vars: [ ctpp_on, ndm_v100 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v100.anims
+    vars: [ ctpp_on, ndm_v100 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v100.anims
+    vars: [ ctpp_on, ndm_v100 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v101.anims
+    vars: [ ctpp_on, ndm_v101 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v101.anims
+    vars: [ ctpp_on, ndm_v101 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v101.anims
+    vars: [ ctpp_on, ndm_v101 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v101.anims
+    vars: [ ctpp_on, ndm_v101 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v102.anims
+    vars: [ ctpp_on, ndm_v102 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v102.anims
+    vars: [ ctpp_on, ndm_v102 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v102.anims
+    vars: [ ctpp_on, ndm_v102 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v102.anims
+    vars: [ ctpp_on, ndm_v102 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v103.anims
+    vars: [ ctpp_on, ndm_v103 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v103.anims
+    vars: [ ctpp_on, ndm_v103 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v103.anims
+    vars: [ ctpp_on, ndm_v103 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v103.anims
+    vars: [ ctpp_on, ndm_v103 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v104.anims
+    vars: [ ctpp_on, ndm_v104 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v104.anims
+    vars: [ ctpp_on, ndm_v104 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v104.anims
+    vars: [ ctpp_on, ndm_v104 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v104.anims
+    vars: [ ctpp_on, ndm_v104 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v105.anims
+    vars: [ ctpp_on, ndm_v105 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v105.anims
+    vars: [ ctpp_on, ndm_v105 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v105.anims
+    vars: [ ctpp_on, ndm_v105 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v105.anims
+    vars: [ ctpp_on, ndm_v105 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v106.anims
+    vars: [ ctpp_on, ndm_v106 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v106.anims
+    vars: [ ctpp_on, ndm_v106 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v106.anims
+    vars: [ ctpp_on, ndm_v106 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v106.anims
+    vars: [ ctpp_on, ndm_v106 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v107.anims
+    vars: [ ctpp_on, ndm_v107 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v107.anims
+    vars: [ ctpp_on, ndm_v107 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v107.anims
+    vars: [ ctpp_on, ndm_v107 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v107.anims
+    vars: [ ctpp_on, ndm_v107 ]
+    priority: 85
+
+resource:
+  patch:
+    # NPC Kerenzikov / Sandevistan dash effects on V: component ndm_fx (ndm_kz_*, ndm_sv_*)
+    ndm\fx\ndm_fx_patch.ent:
+      - base\characters\entities\player\player_wa_fpp.ent
+      - ep1\characters\entities\player\player_wa_fpp_ep1.ent
+      - base\characters\entities\player\player_ma_fpp.ent
+      - ep1\characters\entities\player\player_ma_fpp_ep1.ent
