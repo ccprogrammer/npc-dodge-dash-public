@@ -128,7 +128,10 @@ K.WRAPPER_OFF_AFTER = 0.35   -- s our clip's set stays on after the dodge ends: 
 -- After one of our moves ends, CTO blends V out of our clip for ~0.2 s. Switching our animation set in that time
 -- swaps the pose CTO is blending FROM (a set not streamed in = a T-pose flash): the 1.3.0 diag log showed the next
 -- dash's set and the preloader both switching 0.02-0.10 s after a dash ended. No set switch before this:
-K.BLEND_GUARD = 0.2
+-- 2026-12-02 (debug log 16:07): 0.2 was too short. Fresh direction-change tap dashes switched sets 0.20-0.24 s after
+-- the last move, 20 times in 2 minutes, and the player saw a T-pose right after two of them. Switches that waited
+-- for the normal set-off (K.WRAPPER_OFF_AFTER) never T-posed. So the same wait for a switch:
+K.BLEND_GUARD = 0.35
 K.PW_AFTER_MOVE = 1.0    -- s after our last move before the preloader may switch sets again
 K.END_EARLY = 0.1            -- s before the clip's end the dodge lets go, so CTO's blend overlaps the clip's
                                  -- last motion instead of starting from a frozen last frame
@@ -153,22 +156,28 @@ K.DODGE_SETS = {   -- Kerenzikov clips live in these groups (by the NPC set they
     { id = "mantis", name = "Mantis blades NPC" }, { id = "smg", name = "Oda (SMG)" },
 }
 
--- Default animation picks = the author's setup (1.3.0), the same for every weapon:
---   hold dodge (No direction list): Unarmed NPC lunges 02 and 04, One-handed NPC lunges 01, 02 and 05
---   directional dodge: Left = One-handed 04, 05 + Unarmed 04; Right = One-handed 01, 03 + Unarmed 01
---   tap dash: Forward = the Knife NPC's front-left / front-right dashes; Left = One-handed lunges 04 + 05;
---   Right = Knife lunges 01 + 02 (each pair chains into the other); Back = none (uses Left + Right)
+-- Default animation picks = the author's setup (1.4.0, 2026-12-02), the same for every weapon:
+--   hold dodge (No direction list): Oda (SMG) NPC lunge 01, One-handed NPC lunges 01-06
+--   directional dodge: Left = One-handed 04, 05, 06; Right = Oda 02 + One-handed 01, 02, 03;
+--   Back = Oda 01 + One-handed 02; Forward = none (the No direction list)
+--   tap dash: Forward = the Knife NPC's front-left / front-right dashes; Left = One-handed lunges 04, 05, 06;
+--   Right = Oda 02 + One-handed 01, 02, 03; Back = the Unarmed NPC's back dodge 01
 K.DEFAULT_DODGES = {}
-for _, id in ipairs({ "U/kerenzikov_dodge_idle_02", "U/kerenzikov_dodge_idle_04", "O/kerenzikov_dodge_idle_01",
-    "O/kerenzikov_dodge_idle_02", "O/kerenzikov_dodge_idle_05" }) do K.DEFAULT_DODGES[id] = true end
+for _, id in ipairs({ "D/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_02",
+    "O/kerenzikov_dodge_idle_03", "O/kerenzikov_dodge_idle_04", "O/kerenzikov_dodge_idle_05",
+    "O/kerenzikov_dodge_idle_06" }) do K.DEFAULT_DODGES[id] = true end
 K.DEFAULT_DIR = {
-    left = { "O/kerenzikov_dodge_idle_04", "O/kerenzikov_dodge_idle_05", "U/kerenzikov_dodge_idle_04" },
-    right = { "O/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_03", "U/kerenzikov_dodge_idle_01" },
+    left = { "O/kerenzikov_dodge_idle_04", "O/kerenzikov_dodge_idle_05", "O/kerenzikov_dodge_idle_06" },
+    right = { "D/kerenzikov_dodge_idle_02", "O/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_02",
+        "O/kerenzikov_dodge_idle_03" },
+    back = { "D/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_02" },
 }
 K.DEFAULT_SIDE = {
-    left = { ["O/kerenzikov_dodge_idle_04"] = true, ["O/kerenzikov_dodge_idle_05"] = true },
-    right = { ["K/kerenzikov_dodge_idle_01"] = true, ["K/kerenzikov_dodge_idle_02"] = true },
-    back = {},
+    left = { ["O/kerenzikov_dodge_idle_04"] = true, ["O/kerenzikov_dodge_idle_05"] = true,
+        ["O/kerenzikov_dodge_idle_06"] = true },
+    right = { ["D/kerenzikov_dodge_idle_02"] = true, ["O/kerenzikov_dodge_idle_01"] = true,
+        ["O/kerenzikov_dodge_idle_02"] = true, ["O/kerenzikov_dodge_idle_03"] = true },
+    back = { ["U/kerenzikov_dodge_back_01"] = true },
 }
 function K.defaultDirDodge()   -- directional dodge lists, every weapon
     local t = {}
@@ -223,7 +232,10 @@ local defaults = {
     trigger = 1,          -- while the key is held: 0 keep dodging, 1 dodge only when a bullet / melee hit lands
     tapDash = true,       -- a tap of the dodge key plays a Sandevistan dash instead of the normal dodge
     dashPick = {},        -- weapon group -> { clip id -> true / false }; unset = on for the weapon's own NPC set
-    glitchStyle = 1,      -- 1 Kerenzikov (default), 2 MaxTac (Sandevistan blur), 0 none
+    glitchStyle = 1,      -- 1 Kerenzikov (default), 2 MaxTac (Sandevistan blur), 6 Sandevistan, 0 none
+    dashGlitchStyle = -1, -- the tap dashes' glitch: -1 same as the dodges (default), else as glitchStyle
+    advanced = false,     -- the settings window shows every setting (off: only Enabled and Advanced)
+    debugLog = false,     -- detailed lines into NpcDodgeDash.log (this mod's folder): T-pose hunting
     glitchSound = true,   -- the NPC glitch sound once at the start of each dodge / dash (the effects are silent)
     holdWalk = true,      -- V walks while the dodge key is held (through the Walk Toggle mod when it's installed)
     glitchHold = false,   -- third person: the glitch effect keeps playing while the dodge key is held (between dodges)
@@ -268,7 +280,9 @@ local function loadConfig()
         if cfg.kbBind ~= "" and K.kbLabel(cfg.kbBind) == "None" then cfg.kbBind = "NpcKey_Mouse4" end   -- (unknown key)
         -- glitch: None / Kerenzikov / MaxTac only (the trail styles and Both were removed); strength fixed Normal
         local g = cfg.glitchStyle
-        if not (g == 0 or g == 1 or g == 2 or g == 6) then cfg.glitchStyle = 1 end   -- 6 = NPC Sandevistan
+        if not K.validGlitch(g) then cfg.glitchStyle = 1 end   -- (K.GLITCH_VALUES)
+        g = cfg.dashGlitchStyle
+        if not (g == -1 or K.validGlitch(g)) then cfg.dashGlitchStyle = -1 end
         cfg.glitchSound = true   -- fixed on (the option was removed)
     end
 end
@@ -392,8 +406,48 @@ local weaponCheckAt = -10.0
 local overlayOpen = false
 local lastError = nil
 
+-- Debug log (option "Debug log"), to hunt T-poses: every animation-set switch, every CTO slot write, our move events,
+-- and one line per frame around our moves (K.debugTick). Each line starts with the wall-clock time, the frame number
+-- and the mod clock. Lines are APPENDED to K.DLOG_FILE in this mod's folder, no limit: collected in memory and written
+-- every K.DLOG_FLUSH s (K.dlogTick), when the overlay opens and at shutdown (not each line: file writes cost frames).
+-- The window's Clear button empties the file.
+K.DLOG_FILE = "NpcDodgeDash_debug.log"
+K.DLOG_FLUSH = 0.5
+K.dpend, K.dflushAt = {}, 0.0
+function K.dlog(msg)
+    if not cfg.debugLog then return end
+    K.dpend[#K.dpend + 1] = string.format("%s [f%d %.3f] %s", os.date("%H:%M:%S"), frameNo, clock, tostring(msg))
+end
+function K.dlogFlush()
+    if #K.dpend == 0 then return true end
+    local f = io.open(K.DLOG_FILE, "a")
+    if not f then return false end
+    f:write(table.concat(K.dpend, "\n"), "\n")
+    f:close()
+    K.dpend = {}
+    return true
+end
+function K.dlogTick()
+    if clock - K.dflushAt >= K.DLOG_FLUSH then K.dflushAt = clock; K.dlogFlush() end
+end
+function K.dlogClear()   -- the file emptied (and what wasn't written yet dropped)
+    K.dpend = {}
+    local f = io.open(K.DLOG_FILE, "w")
+    if not f then return false end
+    f:write(string.format("NPC Dodge Dash debug log, cleared %s\n", os.date("%Y-%m-%d %H:%M:%S")))
+    f:close()
+    return true
+end
+
 local function log(msg)
     if debug then print("[NPC Dodge Dash] " .. msg) end
+    if cfg.debugLog then K.dlog(msg) end
+end
+
+-- every write of CTO's pure-slot graph input goes through here (debug log: who set which slot)
+function K.setPuro(player, v, why)
+    AnimationControllerComponent.SetInputFloat(player, CName.new("ctpp_puro"), v)
+    if cfg.debugLog then K.dlog(string.format("ctpp_puro <- %s (%s)", tostring(v), why or "?")) end
 end
 
 local function logError(where, err)
@@ -416,7 +470,7 @@ local function releaseCtoDash()
         if K.tookSlot and st ~= nil then
             K.tookSlot = false
             st.puroUma, st.puroAtual = nil, 0
-            AnimationControllerComponent.SetInputFloat(Game.GetPlayer(), CName.new("ctpp_puro"), 0)
+            K.setPuro(Game.GetPlayer(), 0, "release: slot we took")
         end
     end)
 end
@@ -435,7 +489,7 @@ function K.takeCtoDash(player)
     if st.puroUma == "dash" or st.puroUma == "x2" then return false end   -- CTO is already playing it its way
     st.puroUma, st.puroUmaDesde, st.puroUmaDur = "dash", st.clock, 10.0   -- (held below / released at our end)
     st.puroAtual = K.PURO_DASH
-    AnimationControllerComponent.SetInputFloat(player, CName.new("ctpp_puro"), K.PURO_DASH)
+    K.setPuro(player, K.PURO_DASH, "take CTO dash slot")
     K.tookSlot = true
     return true
 end
@@ -494,6 +548,7 @@ local function sendWrapper(player, v, on)
         AnimationControllerComponent.SetAnimWrapperWeight(player, CName.new(string.format("ndm_v%03d", v)), on and 1.0 or 0.0)
     end)
     if ok then wrapperSent[v] = on else logError("wrapper", err) end
+    if cfg.debugLog then K.dlog(string.format("set v%03d %s%s", v, on and "ON" or "off", ok and "" or " (FAILED)")) end
 end
 
 local function useVariant(player, v)
@@ -501,6 +556,11 @@ local function useVariant(player, v)
         if wrapperSent[i] and i ~= v then sendWrapper(player, i, false) end
     end
     if v ~= nil then sendWrapper(player, v, true) end
+    if cfg.debugLog and v ~= variant then
+        K.dlog(string.format("useVariant %s -> %s (ours %s %s, pending %s, want %s, since last end %.3f s)",
+            variant and string.format("v%03d", variant) or "none", v and string.format("v%03d", v) or "none",
+            tostring(ours), tostring(ourKind), tostring(pendingClip), tostring(wantVariant), clock - (K.lastEndAt or -99)))
+    end
     if v ~= variant then variantAt, variantFrame = clock, frameNo end
     variant = v
 end
@@ -1224,7 +1284,7 @@ local function restartStep(stateContext, si)
             local dx, dy = headingToLocal(si, player, si:GetInputHeading())
             dashDir = { x = dx, y = dy }
         end
-        AnimationControllerComponent.SetInputFloat(player, CName.new("ctpp_puro"), nextSlot)
+        K.setPuro(player, nextSlot, "restart: slot flip")
         slotNow = nextSlot
         st.puroUmaDesde = st.clock or st.puroUmaDesde
         ourClip = (nextSlot == K.PURO_X2) and partnerOf(variant) or variant
@@ -1268,13 +1328,13 @@ local function restartStep(stateContext, si)
             -- the new set's own clip is in the dash slot (the x2 slot holds its partner), so it always ends on the
             -- dash slot; the frame between is on x2 (a change of slot is what restarts the clip). Dodges too (since
             -- 1.3.0 they switch sets in chains): ending on x2 after a flip would have played the new set's partner.
-            AnimationControllerComponent.SetInputFloat(player, CName.new("ctpp_puro"), K.PURO_X2)
+            K.setPuro(player, K.PURO_X2, "restart: to x2")
             restartPuro = K.PURO_DASH
         elseif restartPuro > 0 then
             -- one frame on CTO's other dodge slot (our clip too) restarts the clip; 0 (the game's own graph) had no
             -- pose for it with a gun in hand: a one-frame T-pose
             local alt = (restartPuro == K.PURO_X2) and K.PURO_DASH or K.PURO_X2
-            AnimationControllerComponent.SetInputFloat(player, CName.new("ctpp_puro"), alt)
+            K.setPuro(player, alt, "restart: alt slot")
         end
         restartPhase, restartPhaseAt = "off", clock
         return
@@ -1283,7 +1343,7 @@ local function restartStep(stateContext, si)
     ourClip, ourKind = restartNext, restartKind
     useVariant(player, restartNext)   -- now the old set goes off
     if restartPuro > 0 then
-        AnimationControllerComponent.SetInputFloat(player, CName.new("ctpp_puro"), restartPuro)
+        K.setPuro(player, restartPuro, "restart: restore slot")
         slotNow = restartPuro
         if st ~= nil then st.puroUmaDesde = st.clock or st.puroUmaDesde end
     end
@@ -1416,6 +1476,22 @@ end
 -- First person hold: Kerenzikov mode (it replaced the Sandevistan hold): hits are dodged in ProcessDodge with no
 -- animation, each showing the picked glitch (as a third-person dodge does); Glitch while holding plays it while held.
 local KZ1 = { active = false, paidAt = -99.0 }
+-- the glitch style for a move kind: dashes have their own option ("Same as dodge" = the dodges' one)
+function K.glitchOf(kind)
+    if kind == "dash" and cfg.dashGlitchStyle ~= nil and cfg.dashGlitchStyle >= 0 then return cfg.dashGlitchStyle end
+    return cfg.glitchStyle
+end
+-- Glitch style 8 "Cyberspace" (2026-12-02): the cyberspace teleport glitch (ch_cyberspace_teleport_medium, 1 s) on
+-- head / hands / feet / hips, desc ndm_gl_teleport copied from silverhand.ent by tools/add_glitches.py. Tested the
+-- same day and invisible on V in third person (not shipped): Johnny's body glitch, Johnny's teleport bursts,
+-- Blackwall corruption, the Dash perk's motion blur ('dash').
+K.GLITCH_VALUES = { 0, 1, 2, 6, 8 }
+K.CYBERSPACE_EVERY = 0.9   -- s between bursts while the key is held (the effect lasts 1 s)
+function K.validGlitch(g) for _, v in ipairs(K.GLITCH_VALUES) do if v == g then return true end end return false end
+-- at a move's (or chained clip's) start
+function K.glitchStart(player, gs)
+    if gs == 8 then startEffect(player, "ndm_gl_teleport") end
+end
 function KZ1.tick(player)
     local want = dodgeOn() and buttonDown and clock - pressedAt >= K.HOLD_DELAY and not ctoThirdPerson()
         and not KZC.locked and not player:IsDead() and Game.GetMountedVehicle(player) == nil
@@ -1428,6 +1504,7 @@ function KZ1.glitch(player)
     if cfg.glitchStyle == 1 then startEffect(player, "ndm_kz_center") end
     if cfg.glitchStyle == 2 then startEffect(player, K.MAXTAC.fx .. "_" .. (math.random(2) == 1 and "left" or "right")) end
     if cfg.glitchStyle == 6 then startEffect(player, "ndm_nsv_start") end
+    if cfg.glitchStyle == 8 then startEffect(player, "ndm_gl_teleport") end
     if cfg.glitchSound and cfg.glitchStyle ~= 0 then
         pcall(function() GameObject.PlaySoundEvent(player, CName.new("nme_ability_sandevistan_dash")) end)
     end
@@ -1537,8 +1614,8 @@ local function clipSection(title, uid, group, filter, isOn, setOn, labelOf)
     end
 end
 
--- Settings snapshots for sharing (files and clipboard).
-K.PRESET_KEYS = { "enabled", "padRB", "kbBind", "trigger", "glitchStyle", "glitchHold", "glitchHoldFpp", "holdWalk", "glitchSound", "weaponOff", "tapDash", "dashPick", "aimDashPick", "aimDashWhen", "dashSeq", "dashNoKz",
+-- Settings snapshots for sharing (share_<name>.json files).
+K.PRESET_KEYS = { "enabled", "padRB", "kbBind", "trigger", "glitchStyle", "dashGlitchStyle", "glitchHold", "glitchHoldFpp", "holdWalk", "glitchSound", "weaponOff", "tapDash", "dashPick", "aimDashPick", "aimDashWhen", "dashSeq", "dashNoKz",
     "dodgeDir", "dirDodge", "dodgeMove", "sideDashPick" }
 local presetMsg = ""
 
@@ -1644,18 +1721,6 @@ local function drawShare()
                 end
             end
         end
-    end
-    if ImGui.Button("Copy all") then
-        local ok = pcall(function() ImGui.SetClipboardText(json.encode(bundle())) end)
-        presetMsg = ok and "Everything copied to the clipboard." or "Clipboard not available."
-    end
-    ImGui.SameLine()
-    if ImGui.Button("Paste all") then
-        local ok, text = pcall(function() return ImGui.GetClipboardText() end)
-        local okJ, data = false, nil
-        if ok and type(text) == "string" then okJ, data = pcall(json.decode, text) end
-        presetMsg = (okJ and applyBundle(data)) and "Pasted settings applied."
-            or "The clipboard doesn't hold an NPC Dodge Dash export."
     end
     if presetMsg ~= "" then ImGui.TextWrapped(presetMsg) end
 end
@@ -1921,6 +1986,36 @@ local function drawWindow()
     ImGui.SetNextWindowSize(520, 660, ImGuiCond.FirstUseEver)
     if not ImGui.Begin("NPC Dodge Dash") then ImGui.End(); return end
     checkbox("Enabled", "enabled")
+    checkbox("Advanced", "advanced", "Shows every setting of the mod. Off: only Enabled and this.")
+    if not cfg.advanced then ImGui.End(); return end
+    ImGui.Separator()
+    do
+        local was = cfg.debugLog
+        checkbox("Debug log", "debugLog",
+            "Writes a very detailed log: every animation-set switch, every CTO slot change, every dodge / dash\n"
+            .. "start and end, and one line per frame around them, with warnings for the known T-pose causes.\n"
+            .. "It goes to NpcDodgeDash_debug.log in this mod's folder (written every half second) and keeps\n"
+            .. "growing until you press Clear. Opening this overlay writes a marker line into it.\n"
+            .. "For bug reports: Clear, play until it happens, open the overlay, send the file.")
+        if cfg.debugLog and not was then
+            local okC, cto = pcall(GetMod, "CompleteThirdPersonOverhaul")
+            local st = okC and cto ~= nil and cto.state or nil
+            K.dlog(string.format("=== debug log on: weapon %s, third person %s, CTO state %s, trigger %d, tap dash %s, glitch %d / dash %d",
+                tostring(weaponGroup), tostring(ctoThirdPerson()), tostring(st ~= nil), cfg.trigger or -1,
+                tostring(cfg.tapDash), cfg.glitchStyle or -1, cfg.dashGlitchStyle or -1))
+        end
+        if was and not cfg.debugLog then pcall(K.dlogFlush); K.dlogMsg = nil end   -- (off: what's left goes to the file)
+        if cfg.debugLog then
+            ImGui.SameLine()
+            if ImGui.SmallButton("Clear###ndm_dlog_clear") then
+                K.dlogMsg = K.dlogClear() and ("Log cleared at " .. os.date("%H:%M:%S") .. ".") or "Couldn't clear the log."
+            end
+            if K.dlogMsg then ImGui.TextWrapped(K.dlogMsg) end
+            ImGui.TextWrapped("File: Cyberpunk 2077\\bin\\x64\\plugins\\cyber_engine_tweaks\\mods\\NpcDodgeDash\\" .. K.DLOG_FILE)
+        end
+    end
+    ImGui.Spacing()   -- (a gap between the debug log section and the settings)
+    ImGui.Spacing()
     if not hasKz then ImGui.TextWrapped("No Kerenzikov installed: the hold dodge is off (it needs one).") end
     if not hasSandy then ImGui.TextWrapped("No Sandevistan installed: the tap dash is off (it needs one).") end
     local tipKey = "One key for both: hold = NPC dodges, tap = Sandevistan dash.\n"
@@ -1973,15 +2068,28 @@ local function drawWindow()
     checkbox("Walk while holding the dodge key", "holdWalk",
         "While you hold the dodge key, V walks (and back to how it was when you let go).")
     do
-        local shown = { "Kerenzikov", "MaxTac", "Sandevistan", "None" }
-        local value = { 1, 2, 6, 0 }
+        local shown = { "Kerenzikov", "MaxTac", "Sandevistan", "Cyberspace", "None" }
+        local value = { 1, 2, 6, 8, 0 }
         local cur = 0
         for i, v in ipairs(value) do if v == cfg.glitchStyle then cur = i - 1 end end
-        local pick, changed = ImGui.Combo("Glitch effect", cur, shown, #shown)
+        local pick, changed = ImGui.Combo("Glitch effect (dodge)", cur, shown, #shown)
         if changed then cfg.glitchStyle = value[pick + 1]; saveConfig() end
         if ImGui.IsItemHovered() then
-            ImGui.SetTooltip("The glitch on V during a dodge / dash: the NPC Kerenzikov burst, the MaxTac Sandevistan blur,\n"
-                .. "the Sandevistan afterimage smear (as NPCs running one), or none.")
+            ImGui.SetTooltip("The glitch on V during a Kerenzikov dodge:\n"
+                .. "Kerenzikov = the NPC Kerenzikov burst, MaxTac = the MaxTac Sandevistan blur,\n"
+                .. "Sandevistan = the afterimage smear of NPCs running one,\n"
+                .. "Cyberspace = the cyberspace teleport glitch on V's head, hands, feet and hips.")
+        end
+    end
+    do
+        local shown = { "Same as dodge", "Kerenzikov", "MaxTac", "Sandevistan", "Cyberspace", "None" }
+        local value = { -1, 1, 2, 6, 8, 0 }
+        local cur = 0
+        for i, v in ipairs(value) do if v == cfg.dashGlitchStyle then cur = i - 1 end end
+        local pick, changed = ImGui.Combo("Glitch effect (dash)", cur, shown, #shown)
+        if changed then cfg.dashGlitchStyle = value[pick + 1]; saveConfig() end
+        if ImGui.IsItemHovered() then
+            ImGui.SetTooltip("The glitch on V during a Sandevistan dash (tap). Same as dodge = the dodge's choice above.")
         end
     end
     checkbox("Glitch while holding the dodge key", "glitchHold",
@@ -2142,7 +2250,7 @@ registerForEvent("onInit", function()
             elseif ListenerAction.IsButtonJustReleased(action) then padDown[name], lastPadUpAt = nil, clock end
         end
         if not ok or not isKeyAction(name) then return end
-        if debug and (ListenerAction.IsButtonJustPressed(action) or ListenerAction.IsButtonJustReleased(action)) then
+        if (debug or cfg.debugLog) and (ListenerAction.IsButtonJustPressed(action) or ListenerAction.IsButtonJustReleased(action)) then
             local okL, ln = pcall(function()
                 local bb = self:GetPlayerStateMachineBlackboard()
                 return tostring(bb:GetInt(GetAllBlackboardDefs().PlayerStateMachine.Locomotion))
@@ -2255,7 +2363,7 @@ registerForEvent("onInit", function()
     local function dodgeEntry(src, stateContext, si, vanillaFn)
         if not modActive() then return vanillaFn() end
         local ok, due = pcall(ourAnimationDue, stateContext, si)
-        if debug and (tapAt ~= nil or pendingClip ~= nil or buttonDown) then   -- (which path runs, from which state)
+        if (debug or cfg.debugLog) and (tapAt ~= nil or pendingClip ~= nil or buttonDown) then   -- (which path runs, from which state)
             local okL, ln = pcall(function() return Game.NameToString(stateContext:GetStateMachineCurrentState('Locomotion')) end)
             local line = string.format("enter check (%s): loco %s, due %s, pending %s/%s, variant %s, ground %s", src,
                 okL and ln or "?", tostring(due), tostring(pendingKind), tostring(pendingClip), tostring(variant), tostring(si:IsOnGround()))
@@ -2442,7 +2550,8 @@ registerForEvent("onInit", function()
         end
         basis = nil
         pcall(function() basis = { right = player:GetWorldRight(), fwd = player:GetWorldForward() } end)
-        if cfg.glitchStyle == 1 then
+        local gs = K.glitchOf(ourKind)
+        if gs == 1 then
             -- side by the CLIP's own travel (in-place clips = center). The kz effects use Trajectory placement (placed
             -- along V's velocity when they start): started during the Move-when-dodge snap (up to 20 m/s) they landed
             -- in front of the camera = a screen-aligned "box" for ~0.4 s (1.3.0 test videos). So with a snap the
@@ -2450,11 +2559,12 @@ registerForEvent("onInit", function()
             local name = "ndm_kz_" .. ((c.x <= -K.IN_PLACE and "left") or (c.x >= K.IN_PLACE and "right") or "center")
             if snapX ~= nil and burst ~= nil then burst.glitch = name else startEffect(player, name) end
         end
-        if cfg.glitchStyle == 6 then
+        if gs == 6 then
             pcall(function() GameObjectEffectHelper.StartEffectEvent(player, CName.new("ndm_nsv_start"), false, fxBoard()) end)
             nsvLoop(player, true)
         end
-        if cfg.glitchSound and cfg.glitchStyle ~= 0 then
+        K.glitchStart(player, gs)
+        if cfg.glitchSound and gs ~= 0 then
             pcall(function() GameObject.PlaySoundEvent(player, CName.new("nme_ability_sandevistan_dash")) end)
         end
         nextBlurAt = clock
@@ -2576,7 +2686,7 @@ registerForEvent("onInit", function()
             -- MaxTac glitch: Sandevistan blur bursts while V crosses (the blink, or a dash)
             local t = clock - ourStart
             local blinking = (burst ~= nil and not burst.snap and t < burst.time + 0.03)   -- (no blur bursts on a snap: Trajectory placement) or (ourKind == "dash" and not (burst ~= nil and burst.snap) and clock < ourUntil)
-            if cfg.glitchStyle == 2 and blinking and clock >= nextBlurAt then
+            if K.glitchOf(ourKind) == 2 and blinking and clock >= nextBlurAt then
                 nextBlurAt = clock + K.MAXTAC.every
                 startEffect(si.executionOwner, K.MAXTAC.fx .. "_" .. blurSide(CLIPS[ourClip]))
             end
@@ -2702,6 +2812,11 @@ registerForEvent("onInit", function()
         if not ours then return end
         ours = false
         K.lastEndAt = clock   -- (K.BLEND_GUARD / K.PW_AFTER_MOVE: no set switch during CTO's blend-out)
+        if cfg.debugLog then
+            K.dlog(string.format("END %s clip %s set %s after %.3f s (planned %.3f), cut %s, key held %s",
+                tostring(ourKind), tostring(ourClip), variant and string.format("v%03d", variant) or "-", clock - ourStart,
+                ourUntil - ourStart, tostring(cutAt ~= nil), tostring(buttonDown)))
+        end
         K.dodgeFresh, K.dodgeUntilBefore = nil, nil
         if not wasCrouching then
             K.crouchGuard = true
@@ -2745,6 +2860,52 @@ end)
 -- onUpdate (every frame): clock, weapon group (4x a second), cyberware check (1x a second), missed key releases,
 -- pending picks that time out, walk-while-holding, HUD / Kerenzikov charge, buffered taps, hold glitch, preload,
 -- and the one place where a pending clip's animation set is switched on / the last one switched off.
+-- Debug log, one line per frame while anything of ours is going on: a move playing / pending / restarting, any of our
+-- animation sets on (incl. the preloader), and K.DEBUG_AFTER s after a move. Fields:
+--   dt (frame time) | ours: kind, clip, set playing, time in | sets on (and their age in s / frames) | want / pending /
+--   restart phase | CTO: one-shot (puroUma), slot (puroAtual), its text, dash-slot taken by us | game states:
+--   LocomotionDetailed, UpperBody | PW preload | then WARN flags for the known T-pose causes:
+--   TWO_SETS (two of our sets on at once), SET_YOUNG (the set playing was switched on < K.SET_FRAMES frames ago),
+--   NO_SET (CTO's slot shows dash/x2 while ours plays but no set of ours is on), SLOT0_OURS (CTO's slot 0 = the game's graph while ours plays), BLEND_SWITCH (a set switched
+--   < K.BLEND_GUARD after a move ended).
+K.DEBUG_AFTER = 1.0
+function K.debugTick(player, delta)
+    if not cfg.debugLog then return end
+    local setsOn = {}
+    for i, on in pairs(wrapperSent) do if on then table.insert(setsOn, i) end end
+    table.sort(setsOn)
+    local since = clock - (K.lastEndAt or -99)
+    if not (ours or pendingClip ~= nil or restartAt ~= nil or #setsOn > 0 or since < K.DEBUG_AFTER) then return end
+    local st = ctoState()
+    local det, ub = -1, -1
+    pcall(function()
+        local bb = player:GetPlayerStateMachineBlackboard()
+        local defs = GetAllBlackboardDefs().PlayerStateMachine
+        det, ub = bb:GetInt(defs.LocomotionDetailed), bb:GetInt(defs.UpperBody)
+    end)
+    local names = {}
+    for _, i in ipairs(setsOn) do table.insert(names, string.format("v%03d", i)) end
+    local age = variant ~= nil and string.format("%.3fs/%df", clock - variantAt, frameNo - variantFrame) or "-"
+    local warn = {}
+    if #setsOn > 1 then table.insert(warn, "TWO_SETS") end
+    if ours and variant ~= nil and frameNo - variantFrame < K.SET_FRAMES then table.insert(warn, "SET_YOUNG") end
+    local pure = st ~= nil and (st.puroAtual == K.PURO_DASH or st.puroAtual == K.PURO_X2)
+    if ours and ctoThirdPerson() and pure and #setsOn == 0 then table.insert(warn, "NO_SET") end
+    if ours and ctoThirdPerson() and st ~= nil and (st.puroAtual or 0) == 0 then table.insert(warn, "SLOT0_OURS") end
+    if not ours and variant ~= K.dbgLastVariant and since < K.BLEND_GUARD then table.insert(warn, "BLEND_SWITCH") end
+    K.dbgLastVariant = variant
+    local c = ourClip and CLIPS[ourClip] or nil
+    K.dlog(string.format("dt %.4f | %s | sets [%s] cur %s age %s | want %s pend %s/%s rst %s/%s | CTO uma %s slot %s txt %s took %s | det %d ub %d | pw %s | slotNow %s%s",
+        delta or 0,
+        ours and string.format("OURS %s %s (%s) t %.3f/%.3f", tostring(ourKind), c and c.id or tostring(ourClip), tostring(weaponGroup), clock - ourStart, ourUntil - ourStart)
+            or string.format("free +%.3f", since),
+        table.concat(names, ","), variant and string.format("v%03d", variant) or "-", age,
+        tostring(wantVariant), tostring(pendingKind), tostring(pendingClip), tostring(restartPhase), tostring(restartAt and string.format("%.3f", clock - restartAt) or nil),
+        tostring(st and st.puroUma), tostring(st and st.puroAtual), tostring(st and st.puroTxt), tostring(K.tookSlot),
+        det, ub, tostring(PW.cur), tostring(slotNow),
+        #warn > 0 and (" | WARN " .. table.concat(warn, " ")) or ""))
+end
+
 registerForEvent("onUpdate", function(delta)
     clock = clock + delta
     frameNo = frameNo + 1
@@ -2768,7 +2929,7 @@ registerForEvent("onUpdate", function(delta)
     if pendingKind == "dash" and clock - pendingSince > K.DASH_WINDOW then clearPending() end
     if not modActive() or not (buttonDown or pendingKind == "dash") then clearPending() end
     -- a picked animation that couldn't start soon (blocked: aiming, in the air, a vehicle...) lets its set go
-    if pendingClip ~= nil and pendingKind ~= "dash" and not ours and clock - pendingSince > 0.5 then clearPending() end   -- (0.5: room for K.BLEND_GUARD + the set load)
+    if pendingClip ~= nil and pendingKind ~= "dash" and not ours and clock - pendingSince > 0.6 then clearPending() end   -- (0.6: room for K.BLEND_GUARD + the set load)
     if tapAt ~= nil and clock - tapAt > K.DASH_WINDOW then tapAt = nil end
     pcall(holdWalkTick)
     pcall(K.refreshGadgetHints)
@@ -2788,15 +2949,16 @@ registerForEvent("onUpdate", function(delta)
     do   -- NPC Sandevistan loop: on while ours plays or (glitch while holding) the key is held, else off
         local holdGlitch = dodgeOn() and buttonDown and clock - pressedAt >= K.HOLD_DELAY
             and ((cfg.glitchHold and ctoThirdPerson()) or (cfg.glitchHoldFpp and KZ1.active))
-        nsvLoop(player, cfg.glitchStyle == 6 and (ours or holdGlitch))
+        nsvLoop(player, (ours and K.glitchOf(ourKind) == 6) or (cfg.glitchStyle == 6 and holdGlitch))
     end
     -- glitch while the button is held (between our dodges; during one, its own effects play)
-    if dodgeOn() and (cfg.glitchStyle == 1 or cfg.glitchStyle == 2) and buttonDown and not ours
+    if dodgeOn() and (cfg.glitchStyle == 1 or cfg.glitchStyle == 2 or cfg.glitchStyle == 8) and buttonDown and not ours
         and clock - pressedAt >= K.HOLD_DELAY and clock >= nextHoldGlitchAt
         and ((cfg.glitchHold and ctoThirdPerson()) or (cfg.glitchHoldFpp and KZ1.active)) then
-        nextHoldGlitchAt = clock + K.HOLD_GLITCH_EVERY
+        nextHoldGlitchAt = clock + (cfg.glitchStyle == 8 and K.CYBERSPACE_EVERY or K.HOLD_GLITCH_EVERY)
         if cfg.glitchStyle == 1 then startEffect(player, "ndm_kz_center") end
         if cfg.glitchStyle == 2 then startEffect(player, K.MAXTAC.fx .. "_" .. (math.random(2) == 1 and "left" or "right")) end
+        if cfg.glitchStyle == 8 then startEffect(player, "ndm_gl_teleport") end
     end
     pcall(K.traceTick, player)
     pcall(PW.tick, player)
@@ -2815,9 +2977,20 @@ registerForEvent("onUpdate", function(delta)
             wrapperOffAt = nil
         end
     end
+    do local okG, errG = pcall(K.debugTick, player, delta); if not okG then logError("debug log", errG) end end
+    if #K.dpend > 0 then pcall(K.dlogTick) end
 end)
 
-registerForEvent("onOverlayOpen", function() overlayOpen = true end)
+registerForEvent("onOverlayOpen", function()
+    overlayOpen = true
+    if cfg.debugLog then   -- (debug log: a marker line, written out at once)
+        K.dlog("=== CET overlay opened (marker: the player saw something just before this)")
+        pcall(K.dlogFlush)
+    end
+end)
+registerForEvent("onShutdown", function()
+    pcall(K.dlogFlush)
+end)
 registerForEvent("onOverlayClose", function() overlayOpen = false end)
 registerForEvent("onDraw", function()
     if overlayOpen then
