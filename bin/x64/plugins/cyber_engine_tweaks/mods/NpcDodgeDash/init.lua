@@ -1,9 +1,11 @@
 -- NPC Dodge Dash (Cyber Engine Tweaks script)
 -- =============================================================================================================
 -- What it does (third person needs Complete Third-person Overhaul, "CTO"):
---   * Kerenzikov Dodge (HOLD the dodge key): V plays NPC Kerenzikov lunges. In "only when hit" mode (default) a bullet /
---     melee hit that lands while the key is held does no damage and starts a dodge; chained hits chain dodges. Each
---     dodge costs one Kerenzikov charge (charges = Technical Ability, shown on the HUD by NpcDodgeDashKzHud.reds).
+--   * Kerenzikov Dodge (HOLD the dodge key): V plays NPC Kerenzikov lunges. A bullet / melee hit that lands while the
+--     key is held does no damage and starts a dodge; chained hits chain dodges. Each dodge costs one Kerenzikov charge
+--     (charges = Technical Ability, shown on the HUD by NpcDodgeDashKzHud.reds). "Play dodge animation when holding"
+--     (cfg.holdAnim): V dodges the whole time the key is held, jumping to the next clip every cfg.holdAnimStep s (the
+--     look of a barrage); those clips are free, only a hit that lands pays its charge.
 --   * Sandevistan Dash (TAP the key): a fast NPC dash toward the stick. Forward uses the Sandevistan dash picks, left /
 --     right / back use NPC Kerenzikov side / back dodges (only while aiming, or always). Taps during a dash chain.
 --   * First person: a tap is the same chainable dash (no animation); holding = "Kerenzikov mode" (hits are dodged).
@@ -38,7 +40,7 @@
 --   (K.pickDodge). Directional dodge (cfg.dodgeDir): the stick / WASD way picks that direction's own list (K.stickDir,
 --   K.dodgeList; no direction = every list's picks together, a pushed direction with an empty list = the main list).
 --   A chained dodge NEVER switches sets (T-pose): it flips to the set's partner if that is ticked, else the dodge ends
---   and a fresh one follows (K.dodgeFresh, restartStep). Move when dodge (cfg.dodgeMove): each in-place dodge snaps V
+--   and a fresh one follows (K.dodgeFresh, restartStep). Move when dodge (cfg.dodgeMoveMode 1; 2 = Auto: per-clip way, cfg.autoDir): each in-place dodge snaps V
 --   K.DODGE_MOVE_DIST m toward the stick as pushed at that moment (K.moveDir; not pushed = in place), closed loop.
 --
 -- CTO COUPLING (CTO has no API; these are the fields / calls this script relies on, all guarded with pcall; the full
@@ -67,6 +69,10 @@
 --   * never switch sets inside a running DODGE chain (two sets on at once = T-pose; 1.3.0 random chains proved it
 --     again): partner flip or a fresh dodge after this one;
 --   * a set needs both time AND frames after going on before a move uses it (setReady, K.SET_FRAMES);
+--   * a fresh dash (tap after the last one ended) must not restart the picks: it goes on from K.lastDash within
+--     K.SEQ_KEEP s, else every slow tap replayed the same clip;
+--   * a fresh dash to the loaded set's partner clip enters on CTO's x2 slot (K.dashEntrySet), never a set
+--     switch (that waits K.BLEND_GUARD: V ran between dashes);
 --   * keep the file-level local count < 190 (Lua's limit is 200): new constants go into K, new helpers into K.*;
 --   * edit Lua strings with real escapes ("\n"), never let a tool turn them into line breaks (CET fails to load);
 --   * never hook HUD controllers from CET (crashes with other HUD mods): HUD work lives in the .reds files.
@@ -83,6 +89,31 @@ local debug = false  -- true = test build: traces to CET's scripting.log (errors
 
 -- Tuned values (no settings for these)
 local K = {}   -- tuning constants (one local instead of dozens: Lua allows 200 per function)
+-- MIX SETS (mix.lua, tools/build_mix_sets.py, 1.6.0): every Kerenzikov dodge clip also lives in one "mix" animation
+-- set (wrapper ndm_v201-205) next to other dodge clips, each under its own CTO pure-slot name (ctpp_p_dash, _x2, _x1,
+-- _jump...). CTO's pure layer is one switch on ctpp_puro whose slots restart their clip when selected, so a held
+-- chain jumps to ANY clip of its mix by changing the slot: no set switch (T-pose) and no fresh dodge (V stands
+-- ~0.45 s). K.MIX_SET[clip] = mix wrapper number, K.MIX_SLOT[clip] = its slot, K.MIX_CLIPS[mix] = clip list,
+-- K.MIX_DASH[mix] = the clip on the dash slot (what the game graph plays when CTO isn't in its pure layer).
+K.MIX_SET, K.MIX_SLOT, K.MIX_CLIPS, K.MIX_DASH = {}, {}, {}, {}
+do
+    local okM, MIX = pcall(require, "mix")
+    if okM and type(MIX) == "table" and type(MIX.sets) == "table" then
+        local idx = {}
+        for i, c in ipairs(CLIPS) do idx[c.id] = i end
+        for _, m in ipairs(MIX.sets) do
+            K.MIX_CLIPS[m.v] = {}
+            for id, slot in pairs(m.slots) do
+                local i = idx[id]
+                if i ~= nil then
+                    K.MIX_SET[i], K.MIX_SLOT[i] = m.v, slot
+                    table.insert(K.MIX_CLIPS[m.v], i)
+                    if slot == 22 then K.MIX_DASH[m.v] = i end
+                end
+            end
+        end
+    end
+end
 K.HOLD_DELAY = 0.2       -- s held before the first NPC dodge (shorter = a tap)
 K.FPP_DODGE = 0.3        -- s one first-person dodge covers (hits inside it share one charge)
 K.DODGE_MOVE_DIST = 0.5  -- m "Move when dodge" snaps V (user's pick after testing the slider, 1.3.0)
@@ -122,6 +153,9 @@ K.NO_BRAKE_LAST = 0.06     -- s at a move's end with no braking push (see the tr
 K.DASH_END_EARLY = 0.06    -- s before a dash clip's end the dash lets go (CTO's blend overlaps its last motion)
 K.BURST_SCALE = 1.5      -- blink distance = the clip's own travel * this, kept within:
 K.BURST_MIN, K.BURST_MAX = 1.5, 3.0
+K.GLITCH_SIZE_MIN, K.GLITCH_SIZE_MAX = 0.25, 2.0   -- Glitch size slider range (x the game's own size)
+K.DASH_SPEED_MIN, K.DASH_SPEED_MAX = 0.5, 2.0     -- Dash speed slider range (x normal)
+K.dashRate = 1.0          -- the running dash's speed (cfg.dashSpeed when it began): clip time and travel speed x this
 K.MOVE_DEADZONE = 0.3
 K.WRAPPER_OFF_AFTER = 0.35   -- s our clip's set stays on after the dodge ends: through CTO's whole blend back
                                  -- to its stance, so the outgoing pose is never swapped mid-blend
@@ -146,7 +180,14 @@ function K.kbLabel(action)
     for _, k in ipairs(K.KB_KEYS) do if k[2] == action then return k[1] end end
     return "None"
 end
-K.TRIGGERS = { "Keep dodging while held", "Dodge only when hit while held" }
+-- "Play dodge animation when holding" (cfg.holdAnim): s each held dodge plays before it jumps to the next clip
+K.HOLD_STEP_MIN, K.HOLD_STEP_MAX = 0.08, 0.6
+K.HOLD_END_LEAD = 0.06   -- s before a held clip's end the next one cuts in anyway (clips shorter than the step: D idle_01
+                         -- plays 0.12 s, idle_04 0.18 s; the dodge ended first and V walked until a fresh one, log 12-03)
+-- A held chain never changes animation set on its own: every set change = a fresh dodge with ~0.45 s of V standing
+-- between (K.BLEND_GUARD 0.35 + load, video 2026-12-03 15.45.19). It mixes what its set reaches (a mix set: every
+-- ticked clip of the group); each new press of the key starts with an unplayed clip (K.holdBag), so clips of other
+-- groups come up over several holds. (A "Change animation group after" slider did it with the pause: removed, user.)
 -- MaxTac glitch (style 2): the NPC's hip-sized Sandevistan plane, one burst every K.MAXTAC.every s while V crosses
 -- (it was every 0.03 s: ~12 particle effects per dash, the mod's largest GPU cost; 0.1 s keeps the smear)
 K.MAXTAC = { fx = "ndm_sv", every = 0.1 }
@@ -156,14 +197,15 @@ K.DODGE_SETS = {   -- Kerenzikov clips live in these groups (by the NPC set they
     { id = "mantis", name = "Mantis blades NPC" }, { id = "smg", name = "Oda (SMG)" },
 }
 
--- Default animation picks = the author's setup (1.4.0, 2026-12-02), the same for every weapon:
---   hold dodge (No direction list): Oda (SMG) NPC lunge 01, One-handed NPC lunges 01-06
+-- Default animation picks = the author's setup (1.6.0, 2026-12-03), the same for every weapon:
+--   hold dodge (No direction list): One-handed NPC lunges 01-06 (Oda lunge 01 dropped in 1.6.0)
+--   Auto move when dodge (the default Dodge movement): One-handed 01, 03 -> right; 04, 05, 06 -> left; 02 none
 --   directional dodge: Left = One-handed 04, 05, 06; Right = Oda 02 + One-handed 01, 02, 03;
 --   Back = Oda 01 + One-handed 02; Forward = none (the No direction list)
 --   tap dash: Forward = the Knife NPC's front-left / front-right dashes; Left = One-handed lunges 04, 05, 06;
 --   Right = Oda 02 + One-handed 01, 02, 03; Back = the Unarmed NPC's back dodge 01
 K.DEFAULT_DODGES = {}
-for _, id in ipairs({ "D/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_02",
+for _, id in ipairs({ "O/kerenzikov_dodge_idle_01", "O/kerenzikov_dodge_idle_02",
     "O/kerenzikov_dodge_idle_03", "O/kerenzikov_dodge_idle_04", "O/kerenzikov_dodge_idle_05",
     "O/kerenzikov_dodge_idle_06" }) do K.DEFAULT_DODGES[id] = true end
 K.DEFAULT_DIR = {
@@ -201,6 +243,17 @@ local function defaultWeaponOff()
     end
     return t
 end
+K.DEFAULT_AUTO = { ["O/kerenzikov_dodge_idle_01"] = "right", ["O/kerenzikov_dodge_idle_03"] = "right",
+    ["O/kerenzikov_dodge_idle_04"] = "left", ["O/kerenzikov_dodge_idle_05"] = "left",
+    ["O/kerenzikov_dodge_idle_06"] = "left" }
+function K.defaultAutoDir()   -- Auto move ways, every weapon
+    local t = {}
+    for _, g in ipairs(GROUPS) do
+        t[g.id] = {}
+        for id, way in pairs(K.DEFAULT_AUTO) do t[g.id][id] = way end
+    end
+    return t
+end
 K.DEFAULT_DASHES = { ["SK/sprint_dash_front_left"] = true, ["SK/sprint_dash_front_right"] = true }
 function K.defaultSeq()   -- Run in sequence: on for every weapon by default
     local t = {}
@@ -229,11 +282,12 @@ local defaults = {
     padRB = false,        -- controller: RB / R1 is the dodge key (grenade / throw / quickhack on B); off = the game's
                           -- own layout, the mod's key is B (the game's dodge button)
     kbBind = "NpcKey_Mouse5",   -- keyboard / mouse key: its input action (K.KB_KEYS), "" = none
-    trigger = 1,          -- while the key is held: 0 keep dodging, 1 dodge only when a bullet / melee hit lands
+    holdAnim = true,      -- while the key is held V keeps dodging (free; hits still pay); off = only hits start dodges
+    holdAnimStep = 0.23,  -- s a held dodge plays before the next clip cuts in (K.HOLD_STEP_MIN - MAX)
     tapDash = true,       -- a tap of the dodge key plays a Sandevistan dash instead of the normal dodge
     dashPick = {},        -- weapon group -> { clip id -> true / false }; unset = on for the weapon's own NPC set
     glitchStyle = 1,      -- 1 Kerenzikov (default), 2 MaxTac (Sandevistan blur), 6 Sandevistan, 0 none
-    dashGlitchStyle = -1, -- the tap dashes' glitch: -1 same as the dodges (default), else as glitchStyle
+    dashGlitchStyle = 1,  -- the tap dashes' glitch: -1 same as the dodges, else as glitchStyle (1 Kerenzikov: the author's)
     advanced = false,     -- the settings window shows every setting (off: only Enabled and Advanced)
     debugLog = false,     -- detailed lines into NpcDodgeDash.log (this mod's folder): T-pose hunting
     glitchSound = true,   -- the NPC glitch sound once at the start of each dodge / dash (the effects are silent)
@@ -241,16 +295,26 @@ local defaults = {
     glitchHold = false,   -- third person: the glitch effect keeps playing while the dodge key is held (between dodges)
     glitchHoldFpp = true,    -- first person: the same while the key is held (Kerenzikov mode)
     dashNoKz = true,      -- the game's Kerenzikov (slow motion: dodge + aim) never fires on / right after our dashes
+    kzTapStill = true,    -- aiming + a TAP of the dodge key with the stick not pushed = the game's own Kerenzikov
+                          -- (works with dashNoKz on: the way to still get the vanilla slow motion)
+    kzOnDodge = false,    -- each Kerenzikov Dodge (and each dodged hit in first person) starts the game's Kerenzikov
+    kzNoScreenFx = false, -- the game's Kerenzikov without its screen effect (TweakDB list, read at load: K.kzFxApply)
+    dashSpeed = 1.5,      -- tap dash speed x (K.DASH_SPEED_MIN - MAX), default = the author's pick: the clip plays this much faster (V's own
+                          -- time dilation) and V covers the same distance in 1/x of the time
+    glitchSize = 1.0,     -- glitch effect size x (K.GLITCH_SIZE_MIN - MAX), sent to our effect copies as ndm_size
     weaponOff = {},       -- weapon group -> { clip id -> true when switched off for that weapon }
-    dodgeDir = true,      -- directional dodge: the stick / WASD way picks that direction's own list (dirDodge)
+    dodgeDir = false,     -- directional dodge: the stick / WASD way picks that direction's own list (dirDodge)
     dirDodge = {},        -- weapon group -> { forward / left / right / back -> { clip id -> true } }
     sideDashPick = {},    -- weapon group -> { left / right / back -> { clip id -> true / false } } (any Kerenzikov clip)
-    dodgeMove = true,     -- "Move when dodge": each in-place dodge snaps V K.DODGE_MOVE_DIST toward the stick (not pushed: in place)
+    dodgeMoveMode = 2,    -- 0 "Dodge in place"; 1 "Move when dodge": each in-place dodge snaps V K.DODGE_MOVE_DIST toward
+                          -- the stick (not pushed: in place); 2 "Auto move when dodge": the way set per clip (autoDir)
+    autoDir = {},         -- weapon group -> { clip id -> "left" / "right" / "forward" / "back" } (Auto move; unset = none)
 }
 local cfg = {}
 
 local function saveConfig()
     K.picksChanged = true   -- (newly ticked animations get preloaded too: a set never loaded T-posed on first use)
+    if K.kzFxApply then K.kzFxApply() end   -- (Enabled / Reset / share import may change the screen effect setting)
     local f = io.open("config.json", "w")
     if not f then return end
     f:write(json.encode(cfg))
@@ -261,6 +325,7 @@ local function resetConfig()   -- every setting back to its default (shared file
     for k, v in pairs(defaults) do cfg[k] = v end
     cfg.weaponOff, cfg.dashPick, cfg.aimDashPick, cfg.dashSeq = defaultWeaponOff(), defaultDashPick(), {}, K.defaultSeq()
     cfg.dirDodge, cfg.sideDashPick = K.defaultDirDodge(), {}   -- (fresh tables: never the ones in defaults)
+    cfg.autoDir = K.defaultAutoDir()   -- (a fresh table: never the one in defaults)
     saveConfig()
 end
 
@@ -268,6 +333,7 @@ local function loadConfig()
     for k, v in pairs(defaults) do cfg[k] = v end
     cfg.weaponOff, cfg.dashPick, cfg.aimDashPick, cfg.dashSeq = defaultWeaponOff(), defaultDashPick(), {}, K.defaultSeq()
     cfg.dirDodge, cfg.sideDashPick = K.defaultDirDodge(), {}
+    cfg.autoDir = K.defaultAutoDir()   -- (a fresh table: never the one in defaults)
     local f = io.open("config.json", "r")
     if not f then return end
     local ok, data = pcall(json.decode, f:read("*a"))
@@ -284,6 +350,11 @@ local function loadConfig()
         g = cfg.dashGlitchStyle
         if not (g == -1 or K.validGlitch(g)) then cfg.dashGlitchStyle = -1 end
         cfg.glitchSound = true   -- fixed on (the option was removed)
+        cfg.glitchSize = math.max(K.GLITCH_SIZE_MIN, math.min(K.GLITCH_SIZE_MAX, cfg.glitchSize))
+        cfg.dashSpeed = math.max(K.DASH_SPEED_MIN, math.min(K.DASH_SPEED_MAX, cfg.dashSpeed))
+        cfg.holdAnimStep = math.max(K.HOLD_STEP_MIN, math.min(K.HOLD_STEP_MAX, cfg.holdAnimStep))
+        if data.dodgeMoveMode == nil and data.dodgeMove == false then cfg.dodgeMoveMode = 0 end   -- (1.5: a checkbox)
+        if cfg.dodgeMoveMode ~= 0 and cfg.dodgeMoveMode ~= 1 and cfg.dodgeMoveMode ~= 2 then cfg.dodgeMoveMode = 2 end
     end
 end
 
@@ -588,7 +659,24 @@ local function dashPool()
 end
 
 -- A clip from the list whose travel points along (dx, dy) in V's frame; nil if none goes that way.
-local function pickToward(list, dx, dy)
+-- The dash that played last ({ i = clip, at = when it ends }): a fresh dash within K.SEQ_KEEP s of its end goes
+-- on from it (2026-12-02, user: unless the next tap came INSIDE the running dash, every dash replayed the same clip:
+-- the sequence restarted at the first and random picks could repeat; a faster Dash speed made it worse)
+K.SEQ_KEEP = 1.0
+K.lastDash = nil
+function K.recentDash()
+    local l = K.lastDash
+    if l ~= nil and clock - l.at < K.SEQ_KEEP then return l.i end
+    return nil
+end
+-- the list without clip 'avoid' when something else is left in it
+function K.without(list, avoid)
+    if avoid == nil or #list < 2 then return list end
+    local t = {}
+    for _, i in ipairs(list) do if i ~= avoid then table.insert(t, i) end end
+    return #t > 0 and t or list
+end
+local function pickToward(list, dx, dy, avoid)
     local best, scored = -2, {}
     for _, i in ipairs(list) do
         local c = CLIPS[i]
@@ -601,7 +689,7 @@ local function pickToward(list, dx, dy)
     end
     local good = {}
     for _, e in ipairs(scored) do if e.s >= best - 0.15 and e.s > 0.3 then table.insert(good, e.i) end end
-    return pickRandom(good)
+    return pickRandom(K.without(good, avoid))
 end
 
 -- Heading (camera-relative, as the dodge uses it) -> direction in V's frame.
@@ -651,6 +739,7 @@ local function pickDash(stateContext, dx, dy, chain)
                 if pj and pj ~= j and inL[pj] then table.insert(paired, j) end
             end
             if #paired > 0 then list = paired end
+            list = K.without(list, K.recentDash())   -- (not the clip that just played)
         end
         local i = pickRandom(list)
         if i ~= nil then return i, true end
@@ -669,9 +758,16 @@ local function pickDash(stateContext, dx, dy, chain)
         if carry ~= nil and clock - carry.at < 1.5 then
             for _, i in ipairs(list) do if i == carry.i then return i, false, true end end
         end
+        -- a fresh dash right after the last one: the sequence goes on from it
+        local last = K.recentDash()
+        if last ~= nil then
+            for n, i in ipairs(list) do
+                if i == last then return list[n % #list + 1], false, true end
+            end
+        end
         return list[1], false, true
     end
-    return pickToward(dashPool(), dx, dy), false
+    return pickToward(dashPool(), dx, dy, not chain and K.recentDash() or nil), false
 end
 -- clip i fits the way (dx, dy) as the kind of dash wanted (aim pick or not): a chained dash may keep playing it
 local function dashFits(i, aim, dx, dy)
@@ -692,7 +788,7 @@ end
 -- given here on every start (the Glitch size / opacity sliders)
 local function fxBoard()
     local bb = worldEffectBlackboard.new()
-    bb:SetValueUnclamped(CName.new("ndm_size"), 1.0)   -- (the effects scale by these)
+    bb:SetValueUnclamped(CName.new("ndm_size"), cfg.glitchSize or 1.0)   -- (the effects scale by these; Glitch size slider)
     bb:SetValueUnclamped(CName.new("ndm_alpha"), 1.0)
     return bb
 end
@@ -720,7 +816,44 @@ end
 -- Fixed at K.DODGE_SPEED (0.80: the user's pick after testing the slider in 1.1.0 test builds).
 K.DODGE_SPEED = 0.8
 local speedOn = false
-local function dodgeSpeedOf() return K.DODGE_SPEED end
+-- Dodge speed in Kerenzikov (K.KZ_DODGE_SPEED 0.3: the user's pick, slider removed, 1.7.0): while the game's Kerenzikov runs (any start), dodge clips play
+-- at that fraction; when it ends they're back to normal at once. The Kerenzikov slows V through the time system's
+-- local-player channel (SetTimeDilationOnLocalPlayerZero), ours is V's individual dilation: they don't overwrite each
+-- other. A running clip is re-timed when it changes (K.retimeDodge); every chain time scales with it (K.dodgeSlow).
+K.KZ_DODGE_SPEED = 0.3
+K.kzCheckAt, K.kzOn = -1, false
+function K.kzRunning()
+    if clock - K.kzCheckAt < 0.03 then return K.kzOn end
+    K.kzCheckAt = clock
+    local ok, on = pcall(function()
+        return Game.GetTimeSystem():IsTimeDilationActive(TimeDilationHelper.GetKerenzikovKey())
+    end)
+    K.kzOn = ok and on == true
+    return K.kzOn
+end
+function K.dodgeSlow()   -- 1 = normal; < 1 while the Kerenzikov runs
+    if not K.kzRunning() then return 1.0 end
+    return K.KZ_DODGE_SPEED
+end
+K.dodgeRate = 1.0   -- the running dodge clip's speed (K.DODGE_SPEED x K.dodgeSlow when it was timed)
+
+-- Disable Kerenzikov screen effect (cfg.kzNoScreenFx), the Time Dilation Overhaul way: the game draws the Kerenzikov
+-- screen effect for a time dilation whose reason is in TweakDB playerStateMachineTimeDilation
+-- .timeDilationAcceptedReasons.kereznikovEffectReasons (vanilla { 'kereznikov' }, the game's spelling). Off = { 'none' }.
+-- The list is read at load: a change shows after restarting the game / reloading a save (the window says so).
+-- (A live version - a decoy dilation under our own reason - was built and dropped by the user, 2026-12-03.)
+K.KZ_FX_FLAT = "playerStateMachineTimeDilation.timeDilationAcceptedReasons.kereznikovEffectReasons"
+function K.kzFxApply()
+    local off = (cfg.enabled and cfg.kzNoScreenFx) == true
+    if off == K.kzFxOff then return end   -- (saveConfig calls this on every change)
+    local ok, err = pcall(function()
+        TweakDB:SetFlat(K.KZ_FX_FLAT, off and { "none" } or { "kereznikov" })
+        TweakDB:Update(K.KZ_FX_FLAT)
+    end)
+    if ok then K.kzFxOff = off else logError("kz screen fx", err) end
+end
+
+local function dodgeSpeedOf() return K.DODGE_SPEED * K.dodgeSlow() end
 local function applySpeed(player, s, dur)
     if math.abs(s - 1.0) < 0.01 then
         if speedOn then
@@ -788,10 +921,7 @@ local function hasStamina(player)
     local ok, v = pcall(getStamina, player or Game.GetPlayer())
     return (not ok) or v == nil or v > 0.5
 end
--- dash stamina, x the game's dodge cost: forward 1.25x, left / right / back 1x (by the dash's own direction: more
--- sideways / back than forward = side, as the Left / Right / Back lists decide)
-K.DASH_COST_FORWARD = 1.25
-K.DASH_COST_SIDE = 1.0
+-- dash stamina = the game's normal dodge cost, every direction (user 2026-12-02: no extra 1.25x / 1.5x for dashes)
 -- the game's ground dodge cost, as it works it out: player.staminaCosts.dodge, less DodgeStaminaCostReduction,
 -- nothing with IsDodgeStaminaFree
 local function gameDodgeCost(player)
@@ -810,9 +940,12 @@ end
 -- ConsumeStaminaBasedOnLocomotionState)
 local function payStamina(player)
     if ourKind == "dodge" then return end   -- dodges use the Kerenzikov charge (KZC), paid at each clip start
-    local d = dashDir or dashCurve   -- (dashDir: a restart's new way, not used yet; dashCurve: the running dash)
-    local forward = d == nil or d.y >= math.abs(d.x)
-    local cost = gameDodgeCost(player) * (forward and K.DASH_COST_FORWARD or K.DASH_COST_SIDE)
+    local cost = gameDodgeCost(player)
+    -- Technical Ability cuts it: 1 % per point (20 TA = 20 % less), user 2026-12-03
+    pcall(function()
+        local ta = Game.GetStatsSystem():GetStatValue(player:GetEntityID(), gamedataStatType.TechnicalAbility)
+        if ta ~= nil and ta > 0 then cost = cost * (1 - math.min(ta, 100) / 100) end
+    end)
     pcall(function()
         Game.GetStatPoolsSystem():RequestChangingStatPoolValue(player:GetEntityID(), gamedataStatPoolType.Stamina, -cost, nil, false, false)
     end)
@@ -880,6 +1013,25 @@ local function isMoving(si)
     return x * x + y * y >= K.MOVE_DEADZONE * K.MOVE_DEADZONE
 end
 
+-- Kerenzikov on a still tap (cfg.kzTapStill, user 2026-12-03): aiming + a TAP (not a hold) of the dodge key with the
+-- stick not pushed = the game's own Kerenzikov slow motion, also with "No Kerenzikov slow motion on dashes" on. The
+-- tap sets K.kzTapAt; KerenzikovDecisions.EnterCondition asks the game for it (requestKerenzikovActivation, the flag
+-- the game's takedowns use) and dodgeEntry keeps the tap from turning into a dash / back dodge meanwhile.
+K.KZ_TAP_WINDOW = 0.3   -- s a tap waits for the Kerenzikov check
+function K.kzStillTap(stateContext, si)
+    if not cfg.kzTapStill or K.kzTapAt == nil then return false end
+    if clock - K.kzTapAt > K.KZ_TAP_WINDOW then K.kzTapAt = nil; return false end
+    return not ours and pendingClip == nil and aimingNow(stateContext) and not isMoving(si)
+end
+-- Kerenzikov on dodge (cfg.kzOnDodge): each Kerenzikov Dodge clip start (third person) / dodged hit (first person)
+-- sets K.kzDodgeAt; the same request as the still tap. The game ends it at once while a gun is held but not aimed
+-- (KerenzikovDecisions.ToTimeDilationReady), so with guns it runs while aiming; melee / bare hands: its full length.
+function K.kzOnDodgeDue()
+    if not cfg.kzOnDodge or K.kzDodgeAt == nil then return false end
+    if clock - K.kzDodgeAt > K.KZ_TAP_WINDOW then K.kzDodgeAt = nil; return false end
+    return true
+end
+
 -- Hold-dodge picks ----------------------------------------------------------------------------------------------
 -- Directional dodge: the way the stick / WASD is pushed, as pressed (camera-relative: up = forward, down = back).
 -- Read from the raw MoveX / MoveY input, not V's facing: with CTO's 360 movement V turns to face where he runs, so
@@ -927,7 +1079,25 @@ function K.dodgeList(si)
 end
 -- every clip of the list equally likely, never the one that just played (when the list has another one): a chain
 -- under fire used to alternate one fixed pair (the playing clip and its partner)
-function K.pickDodge(si) return pickRandom(K.dodgeList(si)) end
+-- Play dodge animation (holdAnim): holds walk through EVERY ticked clip before any repeats (K.holdBag = clips
+-- played, kept across presses). Inside a running dodge only the set's own clip and its partner are reachable
+-- (restartStep), so without this a held chain alternated one pair forever (user, 1.6.0: "only plays 2 animations").
+function K.holdUnused(list)   -- the clips of list not played yet (across holds; the bag starts over once all were)
+    K.holdBag = K.holdBag or {}
+    local unused = {}
+    for _, i in ipairs(list) do if not K.holdBag[i] then table.insert(unused, i) end end
+    if #unused == 0 then K.holdBag = {}; return list end
+    return unused
+end
+function K.holdMark(i)
+    K.holdBag = K.holdBag or {}
+    if i ~= nil then K.holdBag[i] = true end
+end
+function K.pickDodge(si)
+    local list = K.dodgeList(si)
+    if cfg.holdAnim and buttonDown and #list > 0 then list = K.holdUnused(list) end
+    return pickRandom(list)
+end
 -- Move when dodge: the way to snap (world x / y, unit) = the stick as pushed when the dodge starts; not pushed =
 -- nil (the dodge stays in place). Read at each dodge start (dodgeEntry) and chained restart, never remembered
 -- (user, 1.3.0: snapping to the last way he had moved felt wrong).
@@ -953,6 +1123,19 @@ function K.snapVel(player, t)
     end
     local sp = math.min(left / math.max(K.SNAP_TIME - t, 0.034), K.SNAP_MAX_SPEED)
     return b.wx * sp, b.wy * sp
+end
+-- Auto move when dodge: each clip's own way (set beside its checkbox, per weapon), in V's frame (x right, y forward)
+K.AUTO_DIRS = { { id = nil, name = "None" }, { id = "left", name = "Left", x = -1, y = 0 },
+    { id = "right", name = "Right", x = 1, y = 0 }, { id = "forward", name = "Forward", x = 0, y = 1 },
+    { id = "back", name = "Back", x = 0, y = -1 } }
+function K.autoDirs(group)
+    cfg.autoDir[group] = cfg.autoDir[group] or {}
+    return cfg.autoDir[group]
+end
+function K.autoVec(c)   -- x, y of the clip's auto way for the weapon V holds; nil = none (stays in place)
+    local id = K.autoDirs(weaponGroup)[c.id]
+    for _, d in ipairs(K.AUTO_DIRS) do if d.id ~= nil and d.id == id then return d.x, d.y end end
+    return nil
 end
 function K.snapLocal(player)   -- K.moveDir in V's frame (x right, y forward); nil = stick not pushed: no snap
     local m = K.moveDir
@@ -1035,12 +1218,19 @@ local function listen(player)
     K.listened = kb
 end
 
--- Both modes need the dodge key held: 0 = keep dodging while held, 1 = dodge only when a hit lands while held.
-local function holdOn() return cfg.trigger == 0 end
-local function hitsOn() return cfg.trigger == 1 end
+-- The dodge key held: a hit that lands starts a dodge (always, 1.6.0: the "Dodge when" list is gone); with holdAnim
+-- V also keeps dodging while held (those clips cost no charge, see beginClip; each landing hit pays in the hit handler).
+local function holdOn() return cfg.holdAnim == true end
+local function hitsOn() return true end
 
 local function clearPending()
     pendingClip, pendingKind, pendingSteered, wantVariant = nil, nil, false, nil
+    K.pendingX2, K.pendingMix = nil, nil
+end
+-- the animation set a pending clip needs: its own (per-clip set), or its mix set for a held chain (K.pendingMix)
+function K.setOf(clip)
+    if clip ~= nil and clip == pendingClip and K.pendingMix ~= nil then return K.pendingMix end
+    return clip
 end
 
 -- Read-only check from the dodge EnterCondition: true when our pending animation can start now. Picks the
@@ -1081,14 +1271,28 @@ local function ourAnimationDue(stateContext, si)
         pendingClip = K.pickDodge(si)   -- (the lunges are in place: the pick no longer depends on the travel)
         if pendingClip == nil then clearPending(); return false end   -- every dodge clip switched off
         pendingSince = clock
+        -- held (Play dodge animation): the clip's mix set, so the chain can jump to every clip of it
+        K.pendingMix = (holdOn() and held and K.MIX_SET[pendingClip]) or nil
     end
-    if variant ~= pendingClip then
-        wantVariant = pendingClip
+    local want = K.setOf(pendingClip)
+    if variant ~= want then
+        wantVariant = want
         return false
     end
     -- after a cut the next set went on as the last dodge ended: one frame is enough
     if cutAt ~= nil and clock - cutAt < K.HIT_WINDOW then return clock > variantAt end
     return setReady(variantAt, K.WRAPPER_LEAD, variantFrame)
+end
+
+-- A fresh dash whose clip is the PARTNER of the set still on (Run in sequence / alternating picks after a dash that
+-- ended on the set's own clip): no set switch (it waited K.BLEND_GUARD + load = V ran ~0.4 s between dashes, video
+-- 2026-12-02 23.34.17 at 200 % Dash speed); the set stays and the dash enters on CTO's x2 slot (K.pendingX2, see
+-- DodgeEvents.OnEnter), as a chain's slot flip does. Returns the set to queue (the clip itself when not possible).
+function K.dashEntrySet(clip)
+    if clip == nil or variant == nil or variant == clip or not ctoThirdPerson() then return clip end
+    if K.partnerOf(variant) ~= clip then return clip end
+    K.pendingX2 = clip
+    return variant
 end
 
 -- A tap's normal dodge: the Sandevistan dash clip of V's weapon that goes that way (nil = keep the normal dodge).
@@ -1125,7 +1329,7 @@ K.PARTNER_OF = { sprint_dash_left = 'sprint_dash_right', sprint_dash_right = 'sp
     kerenzikov_dodge_back_01 = 'kerenzikov_dodge_back_01' }
 local partnerCache = {}
 local function partnerOf(i)
-    if i == nil then return nil end
+    if i == nil or CLIPS[i] == nil then return nil end   -- (a mix set's number is no clip)
     if partnerCache[i] == nil then
         partnerCache[i] = false
         local key, clip = CLIPS[i].id:match('^(.-)/(.+)$')
@@ -1181,11 +1385,66 @@ end
 --   5. the same set's own clip re-triggered: 'load' -> 'off' (one frame on the other slot) -> start (slot back,
 --      'Dodge' event). Since 1.3.0 NEVER another set here (dodges and dashes): a set switch inside a running move
 --      puts two of our sets on at once = T-pose frames; such a chain ends and a fresh move follows instead.
+-- A held chain in a mix set (K.ourMix): the next clip is any ticked clip of the mix, reached by changing CTO's slot.
+-- Not the clip playing, nor the one before it if there's a choice (its slot may still be blending out, 0.2 s, and
+-- would carry on instead of restarting). Unplayed clips first (K.holdBag). One clip only: one frame on another slot,
+-- then back (restarts it). Out of CTO's pure layer: a fresh dodge.
+local function mixFresh(why)
+    K.dodgeFresh, restartAt, restartPhase = true, nil, nil
+    if K.dodgeUntilBefore ~= nil then ourUntil = K.dodgeUntilBefore end
+    hitAt = math.max(hitAt or clock, ourUntil + 0.2)   -- (keeps asking for a dodge through the re-entry)
+    log("  mix: " .. why .. " -> fresh dodge after this one")
+end
+function K.mixStep(si, player, st)
+    local pure = st ~= nil and (st.puroUma == "dash" or st.puroUma == "x2")
+    if not pure then mixFresh("CTO's pure layer is off"); return end
+    if restartPhase == "mixback" then   -- (one clip: back on its slot, it starts over)
+        local slot = K.MIX_SLOT[ourClip] or K.PURO_DASH
+        K.setPuro(player, slot, "mix: replay")
+        st.puroAtual, slotNow = slot, slot
+        st.puroUmaDesde = st.clock or st.puroUmaDesde
+        restartAt, restartPhase, hitAt = nil, nil, nil
+        beginClip(player)
+        return
+    end
+    local list = K.dodgeList(si)
+    local inMix = {}
+    for _, i in ipairs(list) do if K.MIX_SET[i] == K.ourMix then table.insert(inMix, i) end end
+    if #inMix == 0 then mixFresh("no ticked clip in this group"); return end
+    local unused = {}
+    for _, i in ipairs(K.holdUnused(inMix)) do unused[i] = true end
+    local cands = {}
+    for pass = 1, 3 do
+        for _, i in ipairs(inMix) do
+            if i ~= ourClip and (pass == 3 or i ~= K.mixPrev) and (pass > 1 or unused[i]) then table.insert(cands, i) end
+        end
+        if #cands > 0 then break end
+    end
+    if #cands == 0 then   -- only the playing clip is ticked here: one frame on another slot, then back
+        local slot = K.MIX_SLOT[ourClip] or K.PURO_DASH
+        K.setPuro(player, (slot == K.PURO_X2) and K.PURO_DASH or K.PURO_X2, "mix: replay (one frame away)")
+        restartPhase = "mixback"
+        return
+    end
+    local nextClip = cands[math.random(#cands)]
+    local slot = K.MIX_SLOT[nextClip]
+    K.setPuro(player, slot, "mix: next clip")
+    st.puroAtual, slotNow = slot, slot
+    st.puroUmaDesde = st.clock or st.puroUmaDesde
+    K.mixPrev, ourClip = ourClip, nextClip
+    log(string.format("  mix -> slot %d (%s), in %.3f s", slot, CLIPS[nextClip].id, clock - restartAt))
+    restartAt, restartPhase, hitAt = nil, nil, nil
+    beginClip(player)
+end
 local function restartStep(stateContext, si)
     local player = si.executionOwner
-    if restartPhase == nil and restartKind == "dodge" and cfg.dodgeMove then pcall(K.noteStick, si) end   -- (snap way)
+    if restartPhase == nil and restartKind == "dodge" and cfg.dodgeMoveMode == 1 then pcall(K.noteStick, si) end   -- (snap way)
     local st = nil
     pcall(function() st = ctoState() end)
+    if K.ourMix ~= nil and restartKind == "dodge" and ourKind == "dodge" and (restartPhase == nil or restartPhase == "mixback") then
+        K.mixStep(si, player, st)
+        return
+    end
     if restartPhase == nil and restartKind == "dash" and ourKind == "dash" and not ctoThirdPerson() then
         if isMoving(si) then
             local dx, dy = headingToLocal(si, player, si:GetInputHeading())
@@ -1247,11 +1506,16 @@ local function restartStep(stateContext, si)
         local inList = {}
         for _, i in ipairs(K.dodgeList(si)) do inList[i] = true end
         local pure = st ~= nil and (st.puroUma == "dash" or st.puroUma == "x2")
+        local held = holdOn() and buttonDown
         local cands = {}
         for _, i in ipairs(pure and { flipTo, variant } or { variant }) do
             if i ~= nil and inList[i] and i ~= ourClip then table.insert(cands, i) end
         end
         if #cands > 0 then dodgeNext = cands[math.random(#cands)] end
+        -- held: a set with one clip (no partner, e.g. D idle_01) replays it rather than pausing for a fresh dodge
+        if dodgeNext == nil and held and variant ~= nil and inList[variant] then
+            dodgeNext = variant
+        end
         if dodgeNext == nil then
             K.dodgeFresh, restartAt = true, nil
             if K.dodgeUntilBefore ~= nil then ourUntil = K.dodgeUntilBefore end
@@ -1396,9 +1660,12 @@ local function clipVelocity()
     local c = CLIPS[ourClip]
     local t = clock - ourStart
     if ourKind == "dash" and dashCurve ~= nil then
-        local dt = 1.0 / 60.0
-        local sp = (pathLen(c, t + dt) - pathLen(c, t)) / dt * dashCurve.scale
-        sp = math.min(sp, K.DASH_MAX_SPEED)
+        -- Dash speed: the clip runs K.dashRate times as fast (time dilation), so its path is walked at that rate too
+        -- (same distance in 1/rate of the time; the peak cap grows with it)
+        local dt, rate = 1.0 / 60.0, K.dashRate or 1.0
+        local tc = t * rate
+        local sp = (pathLen(c, tc + dt) - pathLen(c, tc)) / dt * dashCurve.scale * rate
+        sp = math.min(sp, K.DASH_MAX_SPEED * math.max(rate, 1.0))
         -- the last dash of a chain glides to a stop over its last 0.1 s (no snap from 10 m/s to standing)
         local left = ourUntil - clock
         if left < 0.1 and bufferedTapAt == nil and restartAt == nil then sp = sp * math.max(0, left / 0.1) end
@@ -1578,7 +1845,7 @@ local function combo(label, key, items, tip)
 end
 
 -- isOn(c) / setOn(c, on): where the switches live (dodge picks or tap dash picks)
-local function clipSection(title, uid, group, filter, isOn, setOn, labelOf)
+local function clipSection(title, uid, group, filter, isOn, setOn, labelOf, extra)
     if isOn == nil then
         local off = offList(group)
         isOn = function(c) return not off[c.id] end
@@ -1604,6 +1871,7 @@ local function clipSection(title, uid, group, filter, isOn, setOn, labelOf)
         end
         for _, c in ipairs(CLIPS) do
             if filter(c) then
+                if extra ~= nil then extra(c, uid) ; ImGui.SameLine() end
                 local v, pressed = ImGui.Checkbox((labelOf and labelOf(c) or c.label) .. "###" .. uid .. c.id .. group, isOn(c))
                 if pressed then
                     setOn(c, v)
@@ -1615,8 +1883,8 @@ local function clipSection(title, uid, group, filter, isOn, setOn, labelOf)
 end
 
 -- Settings snapshots for sharing (share_<name>.json files).
-K.PRESET_KEYS = { "enabled", "padRB", "kbBind", "trigger", "glitchStyle", "dashGlitchStyle", "glitchHold", "glitchHoldFpp", "holdWalk", "glitchSound", "weaponOff", "tapDash", "dashPick", "aimDashPick", "aimDashWhen", "dashSeq", "dashNoKz",
-    "dodgeDir", "dirDodge", "dodgeMove", "sideDashPick" }
+K.PRESET_KEYS = { "enabled", "padRB", "kbBind", "holdAnim", "holdAnimStep", "glitchStyle", "dashGlitchStyle", "glitchHold", "glitchHoldFpp", "holdWalk", "glitchSound", "weaponOff", "tapDash", "dashPick", "aimDashPick", "aimDashWhen", "dashSeq", "dashNoKz", "kzTapStill", "kzOnDodge", "kzNoScreenFx",
+    "dodgeDir", "dirDodge", "dodgeMoveMode", "autoDir", "sideDashPick", "glitchSize", "dashSpeed" }
 local presetMsg = ""
 
 local function snapshot()
@@ -1823,6 +2091,15 @@ local function drawTapDash(group)
         .. "(Forward, Left, Right, Back). Off: every tap is the game's normal dodge.\n"
         .. "Holding the button is the NPC dodge above either way.")
     if not cfg.tapDash then return end
+    do   -- Dash speed: the dash animation and V's travel both run x this (same distance)
+        local v, used = ImGui.SliderFloat("Dash speed###ndm_dashSpeed", (cfg.dashSpeed or 1.0) * 100, K.DASH_SPEED_MIN * 100,
+            K.DASH_SPEED_MAX * 100, "%.0f%%")
+        if used then cfg.dashSpeed = math.max(K.DASH_SPEED_MIN, math.min(K.DASH_SPEED_MAX, v / 100)); saveConfig() end
+        if ImGui.IsItemHovered() then
+            ImGui.SetTooltip("How fast a tap dash is: 100% = normal. Higher = the dash animation plays faster and V\n"
+                .. "covers the same distance in less time (chains can go faster too); lower = slower.")
+        end
+    end
     checkbox("No Kerenzikov slow motion on dashes", "dashNoKz",
         "The game starts the Kerenzikov (slow motion) when you dodge with a gun aimed, or aim right after one.\n"
         .. "On: never for these dashes (dash while aiming freely); off: the game's Kerenzikov as usual.\n"
@@ -1884,13 +2161,44 @@ end
 -- Kerenzikov Dodge section: options, then ONE list at a time (with Directional dodge a combo picks which one:
 -- No direction / Forward / Left / Right / Back), grouped by NPC set like before. Keeps the window short.
 function K.drawDodge(group)
+    checkbox("Tap while aiming without moving to activate Kerenzikov###ndm_kztap", "kzTapStill",
+        "Aiming a gun, TAP the dodge key without pushing the stick / WASD: the game's own Kerenzikov\n"
+        .. "(slow motion) starts. A tap only: holding stays the Kerenzikov Dodge, a tap while moving stays a dash.\n"
+        .. "Works with 'No Kerenzikov slow motion on dashes' on: the way to still use the vanilla Kerenzikov.\n"
+        .. "The game's own Kerenzikov cooldown applies.")
+    checkbox("Activate Kerenzikov on dodge###ndm_kzdodge", "kzOnDodge",
+        "Each Kerenzikov Dodge also starts the game's own Kerenzikov (slow motion).\n"
+        .. "It lasts while you hold the dodge key (up to the Kerenzikov's own duration); after you let go,\n"
+        .. "the game's rule: it stays while you aim, else it ends. First person: on each dodged hit.\n"
+        .. "The game's own Kerenzikov cooldown applies.")
+    do
+        checkbox("Disable Kerenzikov screen effect###ndm_kznofx", "kzNoScreenFx",
+            "The game's Kerenzikov (slow motion) without its screen effect, however it starts.\n"
+            .. "The game reads this when a save loads: reload your save game to see the change.")
+        -- (saveConfig re-applies the TweakDB list)
+        ImGui.SameLine()
+        ImGui.TextColored(1.0, 0.8, 0.2, 1.0, "(needs save game reload)")
+    end
     checkbox("Directional dodge###ndm_ddir", "dodgeDir",
         "On: the way you push the stick / WASD while dodging (up, left, right, down) picks the animation from\n"
         .. "that direction's own list. Pick the lists with 'List' below. No direction pushed = any ticked\n"
         .. "animation of any list. Nothing ticked for a pushed direction = the 'No direction' list.")
-    checkbox("Move when dodge###ndm_dmove", "dodgeMove",
-        "On: every in-place dodge snaps V 0.5 m toward where you push the stick at that moment.\n"
-        .. "Stick not pushed: the dodge stays in place. Dodges that travel keep their own move.")
+    do
+        -- shown in this order (user); the stored values stay 2 auto / 1 move / 0 in place
+        local modes, value = { "Auto move when dodge", "Move when dodge", "Dodge in place" }, { 2, 1, 0 }
+        local cur = 0
+        for i, v in ipairs(value) do if v == (cfg.dodgeMoveMode or 2) then cur = i - 1 end end
+        local pick, changed = ImGui.Combo("###ndm_dmovemode", cur, modes, #modes)
+        if changed then cfg.dodgeMoveMode = value[pick + 1]; saveConfig() end
+        if ImGui.IsItemHovered() then
+            ImGui.SetTooltip("Auto move when dodge: each animation snaps V 0.5 m its own way, set in the box beside it below\n"
+                .. "(Left / Right / Forward / Back, per weapon), whatever the stick does. None = in place.\n"
+                .. "Move when dodge: every in-place dodge snaps V 0.5 m toward where you push the stick at that moment\n"
+                .. "(stick not pushed: in place).\n"
+                .. "Dodge in place: in-place dodges stay where V is.\n"
+                .. "Dodges that travel keep their own move (in Auto: unless a way is set).")
+        end
+    end
     -- which list the section below edits
     local list = "any"
     if cfg.dodgeDir then
@@ -1929,6 +2237,7 @@ function K.drawDodge(group)
     -- copy one weapon's picks (every list), paste them into another (kept in the mod, not the system clipboard)
     if ImGui.Button("Copy animations###ndm_wcopy") then
         weaponCopy = { from = group, off = json.decode(json.encode(offList(group))),
+            ways = json.decode(json.encode(K.autoDirs(group))),
             dirs = json.decode(json.encode(cfg.dirDodge[group] or {})) }
         weaponMsg = "Copied the " .. groupName(group) .. " picks (every list)."
     end
@@ -1938,6 +2247,7 @@ function K.drawDodge(group)
     elseif ImGui.Button("Paste animations###ndm_wpaste") then
         cfg.weaponOff[group] = json.decode(json.encode(weaponCopy.off))
         cfg.dirDodge[group] = json.decode(json.encode(weaponCopy.dirs or {}))
+        cfg.autoDir[group] = json.decode(json.encode(weaponCopy.ways or {}))
         saveConfig()
         weaponMsg = "Pasted the " .. groupName(weaponCopy.from) .. " picks into " .. groupName(group) .. "."
     end
@@ -1950,6 +2260,7 @@ function K.drawDodge(group)
                 for _, g in ipairs(GROUPS) do
                     cfg.weaponOff[g.id] = json.decode(json.encode(weaponCopy.off))
                     cfg.dirDodge[g.id] = json.decode(json.encode(weaponCopy.dirs or {}))
+                    cfg.autoDir[g.id] = json.decode(json.encode(weaponCopy.ways or {}))
                 end
                 saveConfig()
                 K.pasteAllAt = nil
@@ -1976,9 +2287,24 @@ function K.drawDodge(group)
         weaponMsg = "Every dodge animation is off in this list."
     end
     if weaponMsg ~= "" then ImGui.TextWrapped(weaponMsg) end
+    -- Auto move when dodge: the way each animation snaps V, beside its checkbox (per weapon, the same in every list)
+    local wayOf = nil
+    if cfg.dodgeMoveMode == 2 then
+        local names = {}
+        for i, d in ipairs(K.AUTO_DIRS) do names[i] = d.name end
+        wayOf = function(c, uid)
+            local ways = K.autoDirs(group)
+            local cur = 0
+            for i, d in ipairs(K.AUTO_DIRS) do if d.id ~= nil and d.id == ways[c.id] then cur = i - 1 end end
+            ImGui.SetNextItemWidth(90)
+            local pick, changed = ImGui.Combo("###way" .. uid .. c.id .. group, cur, names, #names)
+            if changed then ways[c.id] = K.AUTO_DIRS[pick + 1].id; saveConfig() end
+            if ImGui.IsItemHovered() then ImGui.SetTooltip("Auto move: the way this animation snaps V (None = in place).") end
+        end
+    end
     for _, s in ipairs(K.DODGE_SETS) do
         clipSection(s.name, "dodge_" .. list .. "_" .. s.id, group, function(c) return isDodge(c) and c.group == s.id end,
-            isOnIn, setOnIn)
+            isOnIn, setOnIn, nil, wayOf)
     end
 end
 
@@ -1988,6 +2314,7 @@ local function drawWindow()
     checkbox("Enabled", "enabled")
     checkbox("Advanced", "advanced", "Shows every setting of the mod. Off: only Enabled and this.")
     if not cfg.advanced then ImGui.End(); return end
+    ImGui.TextColored(0.6, 0.6, 0.6, 1.0, "Confused by all the settings? Just press 'Reset all to default' below.")
     ImGui.Separator()
     do
         local was = cfg.debugLog
@@ -2000,8 +2327,8 @@ local function drawWindow()
         if cfg.debugLog and not was then
             local okC, cto = pcall(GetMod, "CompleteThirdPersonOverhaul")
             local st = okC and cto ~= nil and cto.state or nil
-            K.dlog(string.format("=== debug log on: weapon %s, third person %s, CTO state %s, trigger %d, tap dash %s, glitch %d / dash %d",
-                tostring(weaponGroup), tostring(ctoThirdPerson()), tostring(st ~= nil), cfg.trigger or -1,
+            K.dlog(string.format("=== debug log on: weapon %s, third person %s, CTO state %s, hold anim %s, tap dash %s, glitch %d / dash %d",
+                tostring(weaponGroup), tostring(ctoThirdPerson()), tostring(st ~= nil), tostring(cfg.holdAnim),
                 tostring(cfg.tapDash), cfg.glitchStyle or -1, cfg.dashGlitchStyle or -1))
         end
         if was and not cfg.debugLog then pcall(K.dlogFlush); K.dlogMsg = nil end   -- (off: what's left goes to the file)
@@ -2014,7 +2341,22 @@ local function drawWindow()
             ImGui.TextWrapped("File: Cyberpunk 2077\\bin\\x64\\plugins\\cyber_engine_tweaks\\mods\\NpcDodgeDash\\" .. K.DLOG_FILE)
         end
     end
-    ImGui.Spacing()   -- (a gap between the debug log section and the settings)
+    drawShare()   -- (under the debug log: both are for sending setups / reports, user 2026-12-02)
+    do   -- every setting back to its default; asks for a second click (within 3 s) first
+        local sure = K.resetAskedAt ~= nil and clock - K.resetAskedAt < 3
+        if ImGui.Button(sure and "Click again to reset everything###ndm_reset" or "Reset all to default###ndm_reset") then
+            if sure then
+                resetConfig(); keyDown, buttonDown = {}, false; K.resetAskedAt = nil
+                presetMsg = "All settings are back to default."
+            else
+                K.resetAskedAt = clock
+            end
+        end
+        if ImGui.IsItemHovered() then
+            ImGui.SetTooltip("Every setting and every animation pick back to default.\nYour shared files are kept.")
+        end
+    end
+    ImGui.Spacing()   -- (a gap between the debug log / share section and the settings)
     ImGui.Spacing()
     if not hasKz then ImGui.TextWrapped("No Kerenzikov installed: the hold dodge is off (it needs one).") end
     if not hasSandy then ImGui.TextWrapped("No Sandevistan installed: the tap dash is off (it needs one).") end
@@ -2055,16 +2397,25 @@ local function drawWindow()
         if ImGui.Button("None###ndm_kbnone") then cfg.kbBind = ""; saveConfig() end
     end
     if before[1] ~= cfg.padRB or before[2] ~= cfg.kbBind then keyDown, buttonDown = {}, false end
-    combo("Dodge when", "trigger", K.TRIGGERS,
-        "Keep dodging: V dodges over and over while you hold the dodge key.\n"
-        .. "Only when hit: hold the dodge key, and a hit makes V dodge (no damage, 1 Kerenzikov charge).\n"
-        .. "Without the button held, hits do normal damage.")
-    -- Kerenzikov charge (the dodges use it; the HUD shows it next to the Sandevistan)
-    do
-        KZC.readMax()
-        ImGui.Text(string.format("Kerenzikov charge: %d / %d (your Technical Ability)%s", math.floor(KZC.charge * KZC.max + 1e-4), KZC.max,
-            KZC.locked and "  (empty: refilling)" or ""))
+    local holdWas = cfg.holdAnim
+    checkbox("Play dodge animation when holding dodge button", "holdAnim",
+        "On: while you hold the dodge key V keeps dodging, jumping from one dodge animation to the next\n"
+        .. "(like dodging a barrage of shots). These dodges are free: only a hit that lands uses Kerenzikov charge.\n"
+        .. "Off: holding does nothing until a hit lands, then V dodges it (no damage, 1 Kerenzikov charge).\n"
+        .. "Either way: without the key held, hits do normal damage.")
+    if cfg.holdAnim ~= holdWas then K.picksChanged = true end   -- (preload the mix sets)
+    if cfg.holdAnim then
+        local v, used = ImGui.SliderFloat("Next animation after###ndm_holdStep", cfg.holdAnimStep,
+            K.HOLD_STEP_MIN, K.HOLD_STEP_MAX, "%.2f s")
+        if used then cfg.holdAnimStep = math.max(K.HOLD_STEP_MIN, math.min(K.HOLD_STEP_MAX, v)); saveConfig() end
+        if ImGui.IsItemHovered() then
+            ImGui.SetTooltip("How long each dodge animation plays before V jumps to the next one while you hold.\n"
+                .. "Lower = quicker, jumpier jumps (a barrage look). Higher = more of each animation.")
+        end
     end
+    -- (no charge readout here: the HUD shows it next to the Sandevistan; user 2026-12-03). Still re-read V's
+    -- Technical Ability while the window is open (the charge count follows it).
+    KZC.readMax()
     checkbox("Walk while holding the dodge key", "holdWalk",
         "While you hold the dodge key, V walks (and back to how it was when you let go).")
     do
@@ -2092,27 +2443,21 @@ local function drawWindow()
             ImGui.SetTooltip("The glitch on V during a Sandevistan dash (tap). Same as dodge = the dodge's choice above.")
         end
     end
+    do   -- glitch radius: sent to our effect copies as ndm_size (fxBoard); Cyberspace is the game's own file (no scaling)
+        local v, used = ImGui.SliderFloat("Glitch size###ndm_glitchSize", cfg.glitchSize * 100, K.GLITCH_SIZE_MIN * 100,
+            K.GLITCH_SIZE_MAX * 100, "%.0f%%")
+        if used then cfg.glitchSize = math.max(K.GLITCH_SIZE_MIN, math.min(K.GLITCH_SIZE_MAX, v / 100)); saveConfig() end
+        if ImGui.IsItemHovered() then
+            ImGui.SetTooltip("How big (wide) the glitch effect is around V: 100% = the game's own size.\n"
+                .. "For Kerenzikov, MaxTac and Sandevistan; Cyberspace keeps its own size.")
+        end
+    end
     checkbox("Glitch while holding the dodge key", "glitchHold",
         "Third person: while you hold the dodge key, the glitch effect above keeps playing (also between dodges),\n"
         .. "so you can see it better. Off: it only plays during the dodges.")
     checkbox("Glitch while holding the dodge key (first person)", "glitchHoldFpp",
         "First person: while you hold the dodge key (Kerenzikov mode), the glitch effect above keeps playing.\n"
         .. "Off: it only shows on each dodged hit.")
-    do   -- every setting back to its default; asks for a second click (within 3 s) first
-        local sure = K.resetAskedAt ~= nil and clock - K.resetAskedAt < 3
-        if ImGui.Button(sure and "Click again to reset everything###ndm_reset" or "Reset all to default###ndm_reset") then
-            if sure then
-                resetConfig(); keyDown, buttonDown = {}, false; K.resetAskedAt = nil
-                presetMsg = "All settings are back to default."
-            else
-                K.resetAskedAt = clock
-            end
-        end
-        if ImGui.IsItemHovered() then
-            ImGui.SetTooltip("Every setting above and every animation pick back to default.\nYour shared files are kept.")
-        end
-    end
-    drawShare()
     ImGui.Separator()
     -- each weapon V can hold has its own pick of animations (all of them to choose from)
     local group = editGroup or weaponGroup
@@ -2149,11 +2494,14 @@ K.PW_AFTER_LOAD = 3.0  -- s after loading before it starts
 function PW.build(group)
     PW.queue, PW.group = {}, group
     local off = offList(group)
+    local mixQueued = {}
     for i, c in ipairs(CLIPS) do
         local want = (isDash(c) and dashClipOn(c, group)) or (isDodge(c) and not off[c.id])
             or (isDodge(c) and (K.sideOn(c, "left", group) or K.sideOn(c, "right", group) or K.sideOn(c, "back", group)))
             or (isDodge(c) and cfg.dodgeDir and K.inAnyDir(group, c.id))
         if want and not PW.done[i] then table.insert(PW.queue, i) end
+        local m = want and cfg.holdAnim and isDodge(c) and K.MIX_SET[i]
+        if m and not PW.done[m] and not mixQueued[m] then mixQueued[m] = true; table.insert(PW.queue, m) end
     end
 end
 function PW.safe(player)
@@ -2203,6 +2551,7 @@ end
 --   DodgeEvents.OnExit -> dodgeEnded (set off after K.WRAPPER_OFF_AFTER, CTO's one-shot released, crouch guard)
 registerForEvent("onInit", function()
     loadConfig()
+    K.kzFxApply()   -- (Kerenzikov screen effect on / off: read by the game at load)
     math.randomseed(os.time())
     listen(Game.GetPlayer())
     local nd, ns = 0, 0
@@ -2265,6 +2614,7 @@ registerForEvent("onInit", function()
             keyDown[name] = nil
             if next(keyDown) ~= nil then return end   -- the other picked key is still held
             if buttonDown and clock - pressedAt >= K.HOLD_DELAY then noVanillaUntil = clock + 0.4 end
+            if buttonDown and clock - pressedAt < K.HOLD_DELAY then K.kzTapAt = clock end   -- (kzTapStill: a tap)
             -- a tap: the next dash. During our dash it starts inside it at once; else the dodge check plays one.
             -- (first person too: there the tap is the same chainable dash, the hold runs the Sandevistan)
             if buttonDown and clock - pressedAt < K.HOLD_DELAY and dashOn() and hasStamina() then
@@ -2308,6 +2658,7 @@ registerForEvent("onInit", function()
                     if hitEvent.projectionPipeline or not KZC.use() then return end
                     KZ1.paidAt = clock
                     KZ1.glitch(target)
+                    if cfg.kzOnDodge then K.kzDodgeAt = clock end   -- (Kerenzikov on dodge)
                 end
                 hitEvent.attackData:AddFlag(hitFlag.DealNoDamage, CName.new("ndm_dodge"))
                 hitEvent.attackData:AddFlag(hitFlag.WasDodged, CName.new("ndm_dodge"))
@@ -2318,19 +2669,26 @@ registerForEvent("onInit", function()
             if not ctoThirdPerson() or Game.GetMountedVehicle(target) ~= nil then return end
             -- not dodging yet: this hit pays its charge now (hits within K.FPP_DODGE s share one), whether or not
             -- a dodge can start (in the air, blocked...): no hit is cancelled for free. No charge = the hit lands.
-            if not ours and not hitEvent.projectionPipeline then
+            -- Play dodge animation (holdAnim): the held dodges are free, so a hit DURING one pays here as well
+            if hitEvent.projectionPipeline then
+                if not ours and not KZC.ready() then return end
+            elseif not ours or (holdOn() and ourKind == "dodge") then
                 if K.prepaidAt == nil or clock - K.prepaidAt >= K.FPP_DODGE then
                     if not KZC.use() then return end
                     K.prepaidAt = clock
                 end
-            elseif not ours and not KZC.ready() then
-                return
             end
             hitEvent.attackData:AddFlag(hitFlag.DealNoDamage, CName.new("ndm_dodge"))
             hitEvent.attackData:AddFlag(hitFlag.WasDodged, CName.new("ndm_dodge"))
             -- a hit during our dodge still does no damage, but only chains the next dodge while the key is held
             -- (after letting go, hits kept restarting it: dodges went on until the shooting stopped)
             if not hitsOn() or not buttonDown or hitEvent.projectionPipeline then return end   -- (preview: not a hit)
+            -- Play dodge animation (holdAnim): the hold timer alone moves the chain on (user, 2026-12-03); a hit during
+            -- one of our dodges is dodged and paid above, but doesn't cut to the next clip
+            if holdOn() and ours and ourKind == "dodge" then
+                if clock - (lastHitLog or -1) > 0.01 then lastHitLog = clock; log(string.format("hit %.3f: dodged (hold chain keeps its timing)", clock)) end
+                return
+            end
             hitAt = math.max(hitAt or clock, clock)   -- (a fresh dodge to come may have set it ahead)
             local what = "starts a dodge"
             if ours and ourKind == "dodge" and K.dodgeFresh then
@@ -2373,8 +2731,8 @@ registerForEvent("onInit", function()
             logError("dodge check", due)
         elseif due then
             stateContext:SetConditionFloatParameter('DodgeDirection', 0.0, true)
-            pendingAt, forcedClip = clock, pendingClip
-            if cfg.dodgeMove then pcall(K.noteStick, si) end   -- (Move when dodge: the stick's way, read once now)
+            pendingAt, forcedClip, K.forcedMix = clock, pendingClip, K.pendingMix
+            if cfg.dodgeMoveMode == 1 then pcall(K.noteStick, si) end   -- (Move when dodge: the stick's way, read once now)
             local loco = stateContext:GetStateMachineCurrentState('Locomotion')
             local ln = Game.NameToString(loco)
             wasCrouching = ln == 'crouch' or ln == 'crouchSprint' or ln == 'slide'
@@ -2391,6 +2749,8 @@ registerForEvent("onInit", function()
                 end
             end)
             if clip ~= nil then
+                K.pendingX2, K.kzTapAt = nil, nil   -- (a dash: no still-tap Kerenzikov after it)
+                clip = K.dashEntrySet(clip)
                 pendingClip, pendingKind, pendingSince, pendingSteered = clip, "dash", tapAt, false
                 wantVariant = clip
                 log(string.format("tap %.3f: dash queued", tapAt))
@@ -2399,7 +2759,8 @@ registerForEvent("onInit", function()
         end
         -- Waiting for our own animation (a tap's dash, a hit's dodge): keep this check running every frame. The
         -- vanilla check would switch itself off after a button release, so it isn't asked meanwhile.
-        if pendingKind == "dash" or (hitsOn() and hitAt ~= nil and clock - hitAt < K.HIT_WINDOW) then
+        if pendingKind == "dash" or (hitsOn() and hitAt ~= nil and clock - hitAt < K.HIT_WINDOW)
+            or (holdOn() and buttonDown and clock - pressedAt >= K.HOLD_DELAY) then
             pcall(function() decisions:EnableOnEnterCondition(true) end)
             return false
         end
@@ -2409,13 +2770,21 @@ registerForEvent("onInit", function()
             return false
         end
         if dodgeBlocked(si) then return false end
+        if K.kzStillTap(stateContext, si) then return false end   -- (a still tap while aiming = Kerenzikov, no dodge)
         local vanilla = vanillaFn()
+        if vanilla and cfg.kzTapStill and not buttonDown and aimingNow(stateContext) and not isMoving(si) then
+            -- the game's own still dodge (a tap, no stick) seen before our key handler: Kerenzikov instead
+            K.kzTapAt = clock
+            return false
+        end
         if vanilla then
             -- a tap: hold the normal dodge a frame or two and play a Sandevistan dash instead
             local okDash, clip = pcall(dashForTap, stateContext, si)
             if not okDash then
                 logError("dash", clip)
             elseif clip ~= nil then
+                K.pendingX2, K.kzTapAt = nil, nil
+                clip = K.dashEntrySet(clip)
                 pendingClip, pendingKind, pendingSince, pendingSteered = clip, "dash", clock, false
                 wantVariant = clip
                 pcall(function() decisions:EnableOnEnterCondition(true) end)
@@ -2435,12 +2804,12 @@ registerForEvent("onInit", function()
     end
 
     -- the game's dodge stamina on entering the dodge state, for ours: a Kerenzikov dodge pays Kerenzikov charge instead,
-    -- a dash pays 1.25x forward / 1x left, right, back (payStamina). (Measuring the stamina after OnEnter missed the charge: it lands a moment later.)
+    -- a dash pays the game's normal dodge cost (payStamina). (Measuring the stamina after OnEnter missed the charge: it lands a moment later.)
     Override("LocomotionEventsTransition", "ConsumeStaminaBasedOnLocomotionState", function(self, stateContext, si, wrappedMethod)
         if ours and (ourKind == "dodge" or ourKind == "dash") then
             local okN, n = pcall(function() return Game.NameToString(self:GetStateName()) end)
             if okN and n == "dodge" then
-                if ourKind == "dash" then payStamina(si.executionOwner) end   -- (forward 1.25x / side and back 1x)
+                if ourKind == "dash" then payStamina(si.executionOwner) end   -- (the normal dodge cost)
                 return
             end
         end
@@ -2452,7 +2821,9 @@ registerForEvent("onInit", function()
         -- with our direction 0 = straight ahead)
         ours = pendingAt ~= nil and clock - pendingAt < 0.2 and forcedClip ~= nil
         local clip = forcedClip
-        pendingAt, forcedClip = nil, nil
+        local mix = K.forcedMix
+        pendingAt, forcedClip, K.forcedMix = nil, nil, nil
+        K.ourMix, K.mixPrev = nil, nil
         if not ours then return end
         inEnter = true
         restartAt, restartPhase = nil, nil
@@ -2461,11 +2832,38 @@ registerForEvent("onInit", function()
         ourClip, ourKind = clip, pendingKind or "dodge"
         K.ourAim = ourKind == "dash" and K.pendingAim == true
         K.needFresh = nil
-        if variant ~= clip and ctoThirdPerson() then pcall(useVariant, player, clip) end
+        if mix ~= nil and ourKind ~= "dodge" then mix = nil end
+        local set = mix or clip
+        if variant ~= set and ctoThirdPerson() then pcall(useVariant, player, set) end
         -- full-body slot even where CTO would hand the dodge to the game (gun layers on top = hand jank)
         if ctoThirdPerson() then
             local okT, took = pcall(K.takeCtoDash, player)
             if okT and took then slotNow = K.PURO_DASH; log("  took CTO's dash slot (CTO had handed the dodge to the game)") end
+            -- a fresh dash playing the set's partner (K.dashEntrySet): CTO's x2 slot, same frame (no set switch)
+            local x2 = K.pendingX2
+            if x2 ~= nil and ourKind == "dash" and clip == variant then
+                pcall(function()
+                    local st = ctoState()
+                    if st ~= nil and (st.puroUma == "dash" or st.puroUma == "x2") then
+                        st.puroAtual = K.PURO_X2
+                        K.setPuro(player, K.PURO_X2, "fresh dash: partner on x2 (no set switch)")
+                        slotNow, ourClip = K.PURO_X2, x2
+                    end
+                end)
+            end
+            -- a held chain's mix set: its clip plays on its own slot (CTO holds its one-shot: it won't touch the slot)
+            if mix ~= nil then
+                pcall(function()
+                    local st = ctoState()
+                    if st ~= nil and (st.puroUma == "dash" or st.puroUma == "x2") then
+                        local slot = K.MIX_SLOT[clip] or K.PURO_DASH
+                        K.setPuro(player, slot, "mix entry")
+                        st.puroAtual, slotNow, K.ourMix = slot, slot, mix
+                    else
+                        ourClip = K.MIX_DASH[mix] or clip   -- (game graph: the mix's fpp_dodge_* = its dash clip)
+                    end
+                end)
+            end
         end
         clearPending()
         if ourKind == "dodge" then hitAt = nil end
@@ -2477,7 +2875,11 @@ registerForEvent("onInit", function()
     -- our clip starts (a dodge entering, or the next clip inside it): timing, blink, glitch
     beginClip = function(player)
         lastClip = ourClip
-        if ourKind == "dodge" then   -- one dodge of Kerenzikov charge per clip (unless the hit that started it paid)
+        -- one dodge of Kerenzikov charge per clip (unless the hit that started it paid); holdAnim: the clips are
+        -- free, every landing hit paid for itself in the hit handler
+        if ourKind == "dodge" and holdOn() and buttonDown then K.holdMark(ourClip) end
+        if ourKind == "dodge" and cfg.kzOnDodge then K.kzDodgeAt = clock end   -- (Kerenzikov on dodge)
+        if ourKind == "dodge" and not holdOn() then
             if K.prepaidAt ~= nil and clock - K.prepaidAt < K.HIT_WINDOW then K.prepaidAt = nil else KZC.use() end
         end
         if ourKind == "dash" then
@@ -2487,22 +2889,32 @@ registerForEvent("onInit", function()
         end
         local c = CLIPS[ourClip]
         -- dodge speed (test slider): the clip plays s times as fast, so it ends (and blinks) in 1/s of the time
-        local spd = ourKind == "dodge" and dodgeSpeedOf() or 1.0
+        local spd = (ourKind == "dodge" and dodgeSpeedOf()) or (ourKind == "dash" and (cfg.dashSpeed or 1.0)) or 1.0
+        K.dashRate = ourKind == "dash" and spd or 1.0
+        if ourKind == "dodge" then K.dodgeRate = spd end
         applySpeed(player, spd, c.dur / spd)
         -- let go K.END_EARLY before the clip ends (never before 60 % of it, short clips keep their lunge)
         ourStart, ourUntil = clock, clock + math.max(c.dur - K.END_EARLY, c.dur * 0.6) / spd
         if ourKind == "dash" then
             -- the dash animation up to K.DASH_END_EARLY before its end (CTO's blend back starts while it still moves);
             -- a queued tap's dash follows it
-            ourUntil = clock + math.max(c.dur - K.DASH_END_EARLY, c.dur * 0.7)
-            lastDashLen = c.dur
+            ourUntil = clock + math.max(c.dur - K.DASH_END_EARLY, c.dur * 0.7) / spd
+            lastDashLen = c.dur / spd
+            K.lastDash = { i = ourClip, at = ourUntil }   -- (a fresh dash soon after goes on from this clip)
             pcall(K.traceStart, player, c, K.ourAim)
         end
         local dist = travelOf(c)
         travelScale = (dist > K.MAX_TRAVEL and dist > 0) and K.MAX_TRAVEL / dist or 1.0
         burst, dashCurve = nil, nil
         local snapX, snapY, snapD = nil, nil, K.DODGE_MOVE_DIST
-        if ourKind == "dodge" and cfg.dodgeMove and dist < K.IN_PLACE then   -- (clips that travel keep their blink)
+        local autoX, autoY = nil, nil
+        if ourKind == "dodge" and cfg.dodgeMoveMode == 2 then pcall(function() autoX, autoY = K.autoVec(c) end) end
+        if autoX ~= nil then
+            -- Auto move when dodge: the clip's own way (set in the window), whatever the stick does; this replaces a
+            -- travelling clip's own blink too. No way set: the clip as it is (in place, or its own travel)
+            snapX, snapY = autoX, autoY
+            K.moveDir = nil
+        elseif ourKind == "dodge" and cfg.dodgeMoveMode == 1 and dist < K.IN_PLACE then   -- (clips that travel keep their blink)
             local okS, sx, sy = pcall(K.snapLocal, player)
             if okS then snapX, snapY = sx, sy end
         elseif ourKind == "dash" and K.ourAim and dist < K.IN_PLACE then
@@ -2643,6 +3055,34 @@ registerForEvent("onInit", function()
                 log(string.format("%.3f: queued hit -> next dodge", clock))
             end
         end
+        -- Play dodge animation (holdAnim): held, the dodge jumps to the next clip every cfg.holdAnimStep s, the way
+        -- a barrage of hits chains them (same restart path; no charge used, but an empty / locked charge stops it)
+        -- Dodge speed in Kerenzikov: the Kerenzikov started / ended during this clip -> re-time the rest of it
+        if ours and ourKind == "dodge" and restartAt == nil then
+            local want = dodgeSpeedOf()
+            if math.abs(want - K.dodgeRate) > 0.01 then
+                local k = K.dodgeRate / want   -- (> 1: slower, the rest takes longer)
+                local left = ourUntil - clock
+                if left > 0 then ourUntil = clock + left * k end
+                ourStart = clock - (clock - ourStart) * k   -- (elapsed clip time kept: the hold step stays in step)
+                if burst ~= nil and not burst.snap then   -- (the blink: same distance over the longer / shorter time)
+                    burst.time, burst.speed = burst.time * k, burst.speed / k
+                end
+                K.dodgeRate = want
+                applySpeed(si.executionOwner, want, math.max(left * k, 0) + 0.3)
+                log(string.format("%.3f: dodge speed %.2f (Kerenzikov %s)", clock, want, K.kzRunning() and "on" or "off"))
+            end
+        end
+        -- (the step and the early cut scale with the Kerenzikov slow-down: the chain stays seamless, only slower)
+        local slow = K.dodgeRate / K.DODGE_SPEED
+        if holdOn() and buttonDown and ourKind == "dodge" and restartAt == nil and K.queuedHit == nil
+            and not K.dodgeFresh and KZC.ready()
+            and (clock - ourStart >= (cfg.holdAnimStep or 0.15) / slow or clock >= ourUntil - K.HOLD_END_LEAD / slow) then
+            restartAt, restartKind = clock, "dodge"
+            K.dodgeUntilBefore = ourUntil
+            ourUntil = math.max(ourUntil, clock + 0.2)
+            log(string.format("%.3f: held -> next dodge", clock))
+        end
         if restartAt ~= nil then
             local okR, errR = pcall(restartStep, stateContext, si)
             if not okR then logError("restart", errR); restartAt, restartPhase = nil, nil end
@@ -2699,7 +3139,48 @@ registerForEvent("onInit", function()
     -- Option "No Kerenzikov slow motion on dashes" (dashNoKz): the game starts it for a dodge with a gun aimed (dash
     -- while aiming, or aiming within its short window after one); with the directional dashes used while aiming
     -- that fired all the time. Blocked during our dash, while one is pending and K.KZ_GRACE s after.
+    -- Kerenzikov on dodge: the game ends its Kerenzikov at once while a gun is held but not aimed (and our dodges
+    -- aren't aiming). For a Kerenzikov our dodge started, while the dodge key is HELD (user's rule) the same exit
+    -- checks minus the aim one: it ends when its buff (KerenzikovPlayerBuff, the cyberware's duration) runs out, on a
+    -- deactivation request or in a workspot. Key released: the game's own rule (stays while aiming, else ends).
+    Override("KerenzikovDecisions", "ToTimeDilationReady", function(self, stateContext, si, wrappedMethod)
+        if not (K.kzFromDodge and cfg.enabled and cfg.kzOnDodge) then
+            K.kzFromDodge = false
+            return wrappedMethod(stateContext, si)
+        end
+        if not buttonDown then
+            local vanilla = wrappedMethod(stateContext, si)
+            if vanilla then K.kzFromDodge = false end
+            return vanilla
+        end
+        local done = true
+        local ok, err = pcall(function()
+            done = not StatusEffectSystem.ObjectHasStatusEffect(si.executionOwner,
+                    TweakDBID.new("BaseStatusEffect.KerenzikovPlayerBuff"))
+                or stateContext:GetBoolParameter('requestKerenzikovDeactivation', false)
+                or stateContext:GetBoolParameter('requestKerenzikovDeactivationWithEaseOut', false)
+                or not self:IsWorkspotValid(stateContext, si)
+        end)
+        if not ok then logError("kz exit", err); done = wrappedMethod(stateContext, si) end
+        if done then K.kzFromDodge = false end
+        return done
+    end)
+
     Override("KerenzikovDecisions", "EnterCondition", function(self, stateContext, si, wrappedMethod)
+        -- kzTapStill: a still tap while aiming asks for the game's Kerenzikov (past our blocks below); the game's
+        -- own checks (cooldown, slow motion already running, workspot) still apply. Asked again each frame until
+        -- it starts or K.KZ_TAP_WINDOW runs out.
+        local still = modActive() and K.kzStillTap(stateContext, si)
+        if still or (modActive() and K.kzOnDodgeDue()) then
+            stateContext:SetTemporaryBoolParameter('requestKerenzikovActivation', true, true)
+            local go = wrappedMethod(stateContext, si)
+            if go then
+                K.kzFromDodge = not still   -- (ToTimeDilationReady below: no aim needed for this one)
+                K.kzTapAt, K.kzDodgeAt = nil, nil
+                log(string.format("%.3f Kerenzikov: %s", clock, still and "tap (aiming, standing still)" or "on dodge"))
+            end
+            return go
+        end
         if modActive() and cfg.dashNoKz and ((ours and ourKind == "dash") or pendingKind == "dash"
             or clock < (K.dashKzUntil or -1)) then
             return false
@@ -2811,6 +3292,7 @@ registerForEvent("onInit", function()
     local function dodgeEnded(self, stateContext, si)
         if not ours then return end
         ours = false
+        K.ourMix, K.mixPrev = nil, nil
         K.lastEndAt = clock   -- (K.BLEND_GUARD / K.PW_AFTER_MOVE: no set switch during CTO's blend-out)
         if cfg.debugLog then
             K.dlog(string.format("END %s clip %s set %s after %.3f s (planned %.3f), cut %s, key held %s",
@@ -2840,8 +3322,8 @@ registerForEvent("onInit", function()
         if cutAt ~= nil and clock - cutAt < K.HIT_WINDOW then
             local ok, err = pcall(function()
                 ourAnimationDue(stateContext, si)
-                if pendingClip ~= nil and wantVariant == pendingClip and variant ~= pendingClip then
-                    useVariant(player, pendingClip)
+                if pendingClip ~= nil and wantVariant == K.setOf(pendingClip) and variant ~= wantVariant then
+                    useVariant(player, wantVariant)
                     wrapperOffAt = nil
                 end
             end)
@@ -2968,7 +3450,7 @@ registerForEvent("onUpdate", function(delta)
         -- a dodge about to start (it passed its checks) takes over at once, even while the last one blends out:
         -- that is what lets a hit cut into the next dodge right away
         -- (not while CTO still blends out of the last move: K.BLEND_GUARD)
-        if pendingClip ~= nil and wantVariant == pendingClip and wantVariant ~= variant and ctoThirdPerson()
+        if pendingClip ~= nil and wantVariant == K.setOf(pendingClip) and wantVariant ~= variant and ctoThirdPerson()
             and (variant == nil or clock - (K.lastEndAt or -99) >= K.BLEND_GUARD) then
             useVariant(player, wantVariant)
             wrapperOffAt = nil

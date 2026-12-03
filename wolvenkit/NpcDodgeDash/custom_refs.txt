@@ -1,4 +1,5 @@
 ndm\anims\ndm_pma_gunlib.anims
+ndm\anims\ndm_pma_jump_library.anims
 ndm\anims\ndm_pma_library.anims
 ndm\anims\ndm_pma_v001.anims
 ndm\anims\ndm_pma_v002.anims
@@ -107,7 +108,13 @@ ndm\anims\ndm_pma_v104.anims
 ndm\anims\ndm_pma_v105.anims
 ndm\anims\ndm_pma_v106.anims
 ndm\anims\ndm_pma_v107.anims
+ndm\anims\ndm_pma_v201.anims
+ndm\anims\ndm_pma_v202.anims
+ndm\anims\ndm_pma_v203.anims
+ndm\anims\ndm_pma_v204.anims
+ndm\anims\ndm_pma_v205.anims
 ndm\anims\ndm_pwa_gunlib.anims
+ndm\anims\ndm_pwa_jump_library.anims
 ndm\anims\ndm_pwa_library.anims
 ndm\anims\ndm_pwa_v001.anims
 ndm\anims\ndm_pwa_v002.anims
@@ -216,6 +223,11 @@ ndm\anims\ndm_pwa_v104.anims
 ndm\anims\ndm_pwa_v105.anims
 ndm\anims\ndm_pwa_v106.anims
 ndm\anims\ndm_pwa_v107.anims
+ndm\anims\ndm_pwa_v201.anims
+ndm\anims\ndm_pwa_v202.anims
+ndm\anims\ndm_pwa_v203.anims
+ndm\anims\ndm_pwa_v204.anims
+ndm\anims\ndm_pwa_v205.anims
 ndm\fx\ndm_fx_patch.ent
 ndm\fx\ndm_kzb_center.effect
 ndm\fx\ndm_kzb_center.particle

@@ -2142,6 +2142,107 @@ animations:
     set: ndm\anims\ndm_pma_v107.anims
     vars: [ ctpp_on, ndm_v107 ]
     priority: 85
+  # Mix sets (tools/build_mix_sets.py): several dodge clips per set, one CTO pure slot each (held dodge chains).
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v201.anims
+    vars: [ ctpp_on, ndm_v201 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v201.anims
+    vars: [ ctpp_on, ndm_v201 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v201.anims
+    vars: [ ctpp_on, ndm_v201 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v201.anims
+    vars: [ ctpp_on, ndm_v201 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v202.anims
+    vars: [ ctpp_on, ndm_v202 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v202.anims
+    vars: [ ctpp_on, ndm_v202 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v202.anims
+    vars: [ ctpp_on, ndm_v202 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v202.anims
+    vars: [ ctpp_on, ndm_v202 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v203.anims
+    vars: [ ctpp_on, ndm_v203 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v203.anims
+    vars: [ ctpp_on, ndm_v203 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v203.anims
+    vars: [ ctpp_on, ndm_v203 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v203.anims
+    vars: [ ctpp_on, ndm_v203 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v204.anims
+    vars: [ ctpp_on, ndm_v204 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v204.anims
+    vars: [ ctpp_on, ndm_v204 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v204.anims
+    vars: [ ctpp_on, ndm_v204 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v204.anims
+    vars: [ ctpp_on, ndm_v204 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_wa_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v205.anims
+    vars: [ ctpp_on, ndm_v205 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_wa_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pwa_v205.anims
+    vars: [ ctpp_on, ndm_v205 ]
+    priority: 85
+  - entity: base\characters\entities\player\player_ma_fpp.ent
+    component: root
+    set: ndm\anims\ndm_pma_v205.anims
+    vars: [ ctpp_on, ndm_v205 ]
+    priority: 85
+  - entity: ep1\characters\entities\player\player_ma_fpp_ep1.ent
+    component: root
+    set: ndm\anims\ndm_pma_v205.anims
+    vars: [ ctpp_on, ndm_v205 ]
+    priority: 85
 
 resource:
   patch:
